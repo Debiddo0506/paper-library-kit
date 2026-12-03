@@ -1,0 +1,66 @@
+# Paper Library Kit — 給 AI Coding Agent 的零幻覺文獻知識庫與演進圖工具包
+
+> [English README](README.md) ｜ **繁體中文說明（本頁）** ｜ [互動演進圖線上 Demo](https://debiddo0506.github.io/paper-library-kit/)
+
+**別再讓 AI 編造假 DOI、或每次開工就讀幾十 MB 的原始 PDF 燒光 Token。**  
+這套工具包將「**Survey 找文獻 → PDF 轉 AI 易讀版 → 分級建卡防幻覺 → 論文關係網／演進圖 → 主動檢索與 Hook 提醒**」整合成 Git 原生、可驗證、低 Token 消耗的開源工作流，支援 **Claude Code、Codex、Cursor、Gemini 與 Perplexity**。
+
+---
+
+## 為什麼需要這套工具？
+
+| 常見痛點 | 本工具包的解法 |
+|---|---|
+| AI 做 Survey 時會編造不存在的 DOI | `plk verify` 直接拿輸出接 Crossref API 實查標題相似度 |
+| AI 每次讀 PDF 燒掉數萬 Token、雙欄排版亂序 | `plk ingest` 轉成含 `=== p.N ===` 頁碼的平整 Markdown＋自動切圖；原 PDF 封存本機不進 Git |
+| AI 總結數據時偷換單位、把常識混充成論文寫的 | `plk cards` ＋ `plk check` **逐字核對 `«原文引句»` 與數值單位相鄰**，找不到就拒絕寫入 |
+| 論文越囤越多，不知道誰改善了誰、寫 Related Work 沒骨架 | `plk cites` 四源核對＋`plk graph build` 編譯單檔互動演進圖 `evo_graph.html` |
+| 除錯卡關時忘記自己其實存過解法論文 | `.claude/hooks/paper_hint.py` 在寫問題紀錄或同機制失敗 2 次時自動推送前 3 篇文獻 |
+
+---
+
+## 5 分鐘快速開始
+
+### 方式 A：直接安裝 `plk` CLI（推薦）
+```bash
+pip install -e ".[all]"      # 或從原始碼目錄執行 pip install .
+plk init ./my-research       # 在任意專案一鍵建好骨架與 tools
+cd my-research
+```
+
+### 方式 B：直接 Clone 範本庫
+```bash
+git clone https://github.com/Debiddo0506/paper-library-kit.git
+cd paper-library-kit
+pip install -r requirements.txt
+python init_library.py
+```
+
+### 試玩 16 篇真實 AI Agent / RAG / 防幻覺論文 Demo
+```bash
+python examples/demo_build.py
+# 接著用瀏覽器打開 examples/demo_evo_graph.html
+```
+
+---
+
+## 五階段工作流與對應工具／Prompt
+
+| 階段 | `plk` 指令（或 `papers/tools/*.py`） | 對應 Prompt（繁中 / EN） |
+|---|---|---|
+| **1. Survey 與找缺口** | `plk lit`、`plk verify`、`plk chain`、`plk gap` | [`prompts/02_PROMPT_SURVEY_AND_GAP.md`](prompts/02_PROMPT_SURVEY_AND_GAP.md) |
+| **2. PDF 轉 AI 易讀版** | `plk ingest`、`plk ocr`、`plk audit-pdfs` | [`prompts/03_PROMPT_TRIAGE_AND_CONVERT.md`](prompts/03_PROMPT_TRIAGE_AND_CONVERT.md) |
+| **3. 分級建卡防幻覺** | `plk cards`、`plk check`、`plk meta-health`、`plk triage-apply` | [`prompts/04_PROMPT_CARDS_AND_TAGS.md`](prompts/04_PROMPT_CARDS_AND_TAGS.md)<br>＋[`prompts/00_AGENT_LITERATURE_RULES.md`](prompts/00_AGENT_LITERATURE_RULES.md) |
+| **4. 關係網與演進圖** | `plk backfill`、`plk rel-context`、`plk check-relations`、`plk cites`、`plk graph` | [`prompts/05_PROMPT_RELATION_NETWORK.md`](prompts/05_PROMPT_RELATION_NETWORK.md) |
+| **5. 檢索與主動提醒** | `plk search`、`plk show`、`plk neighbors`、`plk path`、`.claude/hooks/paper_hint.py` | [`prompts/01_CLAUDE_SYSTEM_PROMPT.md`](prompts/01_CLAUDE_SYSTEM_PROMPT.md) |
+
+---
+
+## 測試與貢獻
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+歡迎看 [`ROADMAP.md`](ROADMAP.md) 與 [`CONTRIBUTING.md`](CONTRIBUTING.md) 認領 `good first issue`。  
+**授權**：MIT License（切勿將受版權保護的論文原始 PDF 推送到公開 GitHub）。

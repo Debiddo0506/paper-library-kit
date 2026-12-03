@@ -3,6 +3,9 @@
 papers/**/pages/
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
 .cache/
 .venv/
 venv/

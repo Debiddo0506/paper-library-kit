@@ -1,113 +1,113 @@
-# Paper Library Kit — 給 AI Coding Agent 的零幻覺文獻知識庫與演進圖工具包
+# Paper Library Kit (`plk`)
 
-> **Stop letting AI agents hallucinate DOIs and burn tokens reading raw PDFs.**  
-> A Git-native, verbatim-verified literature knowledge graph, PDF-to-Markdown pipeline, and proactive debugging hook for **Claude Code, Codex, Cursor, and Gemini/Perplexity workflows**.
+[![CI](https://github.com/Debiddo0506/paper-library-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Debiddo0506/paper-library-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
 
-這套工具包整理自實際研究專案（累積 500+ 篇論文與專書章節的實戰驗證），將「**Survey 找文獻 → PDF 轉 AI 易讀版 → 分級建卡防幻覺 → 論文關係網／演進圖 → 主動檢索與 Hook 提醒**」整合成任何研究領域都能一鍵套用的開源工作流。
+**Stop letting AI coding agents hallucinate DOIs and burn tokens reading raw PDFs.**
+
+`paper-library-kit` is a **Git-native, verbatim-verified literature knowledge graph, PDF-to-Markdown pipeline, and proactive debugging hook** designed for **Claude Code, Codex, Cursor, and Perplexity/Gemini research workflows**.
+
+> **English** ｜ [繁體中文版說明 (Traditional Chinese)](README.zh-TW.md) ｜ [Live Interactive Evolution Graph Demo (16 Real AI-Agent/RAG Papers)](https://debiddo0506.github.io/paper-library-kit/)
 
 ---
 
-## 為什麼需要這套工具？（Why This Exists）
+## Why This Exists
 
-傳統文獻管理工具（Zotero）是給人類看的，而一般的 RAG 向量庫常常在工程與學術研究上翻車：
+Standard reference managers (Zotero, Mendeley) are built for humans, while naive vector RAG stores often fail in rigorous engineering and academic workflows:
 
-| 常見痛點 | 本工具包的解法 |
+| Common AI Failure Mode | How `paper-library-kit` Fixes It |
 |---|---|
-| AI 做 Survey 時會編造不存在的 DOI | `lit_search.py verify` 直接拿輸出接 Crossref API 實查標題相似度 |
-| AI 每次讀 PDF 燒掉數萬 Token、雙欄排版亂序 | `ingest_pdf.py` 轉成含 `=== p.N ===` 頁碼的平整 Markdown ＋自動切圖；原 PDF 封存本機不進 Git |
-| AI 總結數據時偷換單位、把常識混充成論文寫的 | `cards_from_yaml.py` ＋ `check_core_tags.py` **逐字核對 `«原文引句»` 與數值單位相鄰**，找不到就拒絕寫入 |
-| 論文越囤越多，不知道誰改善了誰、寫 Related Work 沒骨架 | `cite_audit.py` 四源核對＋`evo_graph.py` 編譯單檔互動演進圖 `evo_graph.html` |
-| 除錯卡關時忘記自己其實存過解法論文 | `.claude/hooks/paper_hint.py` 在寫問題紀錄或同機制失敗 2 次時自動推送前 3 篇文獻 |
+| **Fabricated DOIs** during deep-research surveys | `plk verify` extracts every DOI in a Markdown file and checks title similarity live against **Crossref** |
+| **Token bloat & garbled columns** when agents read raw PDFs | `plk ingest` converts PDFs to clean two-column Markdown with `=== p.N ===` markers + cropped figures; raw PDFs stay archived locally (never in Git) |
+| **Hallucinated numbers & unit swaps** in summaries | `plk cards` & `plk check` enforce **verbatim `«quote»` substring matching** and **number-unit adjacency** before writing any entry |
+| **Isolated paper lists** with no technical lineage | `plk cites` runs 4-source citation cross-auditing and `plk graph build` compiles a zero-backend interactive HTML evolution timeline |
+| **Forgetting relevant papers** while debugging | `.claude/hooks/paper_hint.py` automatically surfaces the top 3 papers & evolution links when you log recurring failures |
 
 ---
 
-## 五階段工作流架構
+## 5-Stage Pipeline
 
 ```mermaid
 flowchart LR
-    S1["1. Survey 與找缺口\nlit_search / cite_chain / gap_scan"] --> S2["2. PDF 轉 AI 易讀版\ningest_pdf / ocr_pages / check_ai_readable"]
-    S2 --> S3["3. 分級建卡與防幻覺\ncards_from_yaml / check_core_tags"]
-    S3 --> S4["4. 論文關係網與演進圖\nbackfill_seed / cite_audit / evo_graph"]
-    S4 --> S5["5. 檢索與主動 Hook 提醒\nfind_paper / paper_hint.py"]
+    S1["1. Survey & Gaps\nplk lit / verify / chain / gap"] --> S2["2. PDF to AI-Readable\nplk ingest / ocr / audit-pdfs"]
+    S2 --> S3["3. Verbatim Cards & Tags\nplk cards / check / meta-health"]
+    S3 --> S4["4. Relation Graph & Timeline\nplk backfill / cites / graph build"]
+    S4 --> S5["5. Retrieval & Proactive Hooks\nplk search / neighbors / paper_hint.py"]
 ```
 
 ---
 
-## 5 分鐘快速開始（Quick Start）
+## Real Anti-Hallucination Catch Examples
 
-### 1. Clone 與安裝依賴
+1. **Catching misquoted metrics before they enter your notes (`plk check`)**:
+   ```text
+   ✗ [數字查無] M05: 5 datasets @ plug-and-play retrieval correction evaluation
+   ✗ [引句無此數值] M05: 5 «Experiments on five datasets demonstrate that CRAG»
+   ```
+   If the paper text says `"five datasets"` and an LLM rewrites `"5"`, or attaches a model number like `SM15T30A` as `30 A`, `check_core_tags.py` rejects it immediately.
+
+2. **Catching LLM-hallucinated DOIs (`plk verify survey_notes.md`)**:
+   ```text
+   | Verdict              | Sim  | DOI                        | Crossref Actual Title                     | In Lib |
+   |----------------------|------|----------------------------|-------------------------------------------|--------|
+   | OK                   | 1.00 | 10.48550/arxiv.2210.03629  | ReAct: Synergizing Reasoning and Acting   | M01    |
+   | DOI 錯（指到別篇）    | 0.14 | 10.1109/jssc.2020.9999999  | Unrelated Journal Article                 | —      |
+   ```
+
+---
+
+## Quick Start (5 Minutes)
+
+### 1. Install the `plk` CLI
 ```bash
 git clone https://github.com/Debiddo0506/paper-library-kit.git
 cd paper-library-kit
-pip install -r requirements.txt
+pip install -e ".[all]"     # or `pip install -e .` without PDF conversion extras
 ```
-> 若要對純圖片掃描版 PDF 做 OCR，請額外安裝系統套件 `poppler-utils` 與 `tesseract-ocr`。  
-> 若需高頻呼叫 OpenAlex API，可選設定環境變數 `OPENALEX_API_KEY`（勿寫入 Git）。
+> Optional system packages for scanned PDFs: `poppler-utils` (`pdftoppm`/`pdftotext`) and `tesseract-ocr`.  
+> Optional environment variable for high-rate OpenAlex queries: `export OPENALEX_API_KEY=...`
 
-### 2. 設定你的研究領域
-編輯 [`config/paper_config.yaml`](config/paper_config.yaml)：
-- `project_name`：專案名稱
-- `pdf_archive_dir_win` / `pdf_archive_dir_unix`：本機封存原始 PDF 的桌面資料夾
-- `topics`：文獻主題分類資料夾
-- `themes`：互動演進圖由上到下的泳道分類
-- `vocab` & `aliases`：你領域的受控關鍵詞與中文別名
-
-### 3. 一鍵初始化
+### 2. Initialize a Project
 ```bash
-python init_library.py
+plk init ./my-research
+cd my-research
 ```
-這會依 `config/paper_config.yaml` 建立 `papers/<topic>/ai_readable/00_CATALOG_INDEX.md`、本機 PDF 收件匣與 `.gitignore`。
+Edit [`config/paper_config.yaml`](config/paper_config.yaml) for your domain (`topics`, `themes` swimlanes, controlled `vocab`, `aliases`, and local `pdf_archive_dir`).
 
-### 4. 先看互動演進圖 Demo
-直接執行下方指令生成 4 篇 Transformer 範例論文的互動演進圖，用瀏覽器打開 [`examples/demo_evo_graph.html`](examples/demo_evo_graph.html)：
+### 3. Try the 16-Paper Real Demo Immediately
 ```bash
 python examples/demo_build.py
+# Open examples/demo_evo_graph.html in your browser
 ```
 
 ---
 
-## 工具與 Prompt 完整對照表
+## CLI & Prompt Reference
 
-### 工具鏈（`papers/tools/`）
-| 階段 | 腳本 | 功能說明 |
+### Unified `plk` Commands (also runnable via `python papers/tools/*.py`)
+| Stage | Commands | Purpose |
 |---|---|---|
-| **1. Survey** | [`lit_search.py`](papers/tools/lit_search.py) | Crossref／OpenAlex 搜尋、DOI 驗真（`verify`）、參考文獻與被引用查詢、庫內查重 |
-| | [`cite_chain.py`](papers/tools/cite_chain.py) | 從種子篇往回＋往前一層引用鏈展開候選文獻 |
-| | [`gap_scan.py`](papers/tools/gap_scan.py) | 掃描 `docs/research_problems.md` 未解問題 × 論文庫覆蓋缺口 |
-| **2. 轉換與稽核** | [`ingest_pdf.py`](papers/tools/ingest_pdf.py) | PDF → 雙欄 Markdown＋`=== p.N ===`＋自動切圖＋`meta.yaml`（SHA-256）＋搬移 PDF 封存 |
-| | [`ocr_pages.py`](papers/tools/ocr_pages.py) | 對無文字層掃描頁補 Tesseract OCR |
-| | [`check_ai_readable.py`](papers/tools/check_ai_readable.py) | 6 大項完整度稽核（資料夾／頁碼／圖表／字數≥90%／`meta.yaml`／圖檔連結） |
-| **3. 建卡防幻覺** | [`cards_from_yaml.py`](papers/tools/cards_from_yaml.py) | 從 YAML 產生 `summary.md`、`triage.tsv`、`core_tags.tsv` 與索引（引句逐字核對才寫入） |
-| | [`check_core_tags.py`](papers/tools/check_core_tags.py) | 檢查詞彙、問題編號、`relations` 必填、`key_numbers` 引句逐字存在＋數值單位相鄰 |
-| | [`summary_from_resp.py`](papers/tools/summary_from_resp.py) | 將 AI 讀論文回覆轉為 `summary.md` |
-| | [`meta_health.py`](papers/tools/meta_health.py) | OpenAlex 書目健檢與自動補 DOI |
-| | [`retag_candidates.py`](papers/tools/retag_candidates.py) | 新增詞彙後掃全文找出補標候選篇 |
-| | [`triage_apply.py`](papers/tools/triage_apply.py) | 套用刪除（`noise`）與合併重複（`dup_of`），留下 [`REDIRECTS.md`](papers/triage/REDIRECTS.md) |
-| **4. 關係網／演進圖** | [`backfill_seed.py`](papers/tools/backfill_seed.py) | 拆批（≤ 25 篇/份）派工補填 `relations` / 標籤並 `merge` 寫回 |
-| | [`rel_context.py`](papers/tools/rel_context.py) | 抽出正文 `[refN]` 引用上下文句子，判斷 `builds_on`／`improves`／`tradeoff` |
-| | [`check_relations.py`](papers/tools/check_relations.py) | 檢查指向篇第一作者姓氏是否出現在參考文獻與對應 `[refN]` |
-| | [`cite_audit.py`](papers/tools/cite_audit.py) | 四源（人工關係 × 全文標題 × OpenAlex × 作者年份）交叉核對引用真偽 |
-| | [`paper_graph.py`](papers/tools/paper_graph.py) | 建立雙向關係圖，提供多跳 `neighbors` 與最短 `path` |
-| | [`evo_graph.py`](papers/tools/evo_graph.py) | 編譯單檔互動式技術演進圖 `papers/triage/evo_graph.html` |
-| **5. 檢索與提醒** | [`find_paper.py`](papers/tools/find_paper.py) | 多訊號精準檢索（問題／詞彙／子題／中文別名／`--fulltext`／`neighbors`／`path`） |
-| | [`paper_hint.py`](.claude/hooks/paper_hint.py) | Claude Code `PostToolUse` hook：寫問題或同機制失敗 2 次時自動附上前 3 篇 |
+| **1. Survey** | `plk lit search`, `plk verify`, `plk chain`, `plk gap` | Crossref/OpenAlex search, DOI anti-hallucination verification, citation chains, problem-gap scan |
+| **2. Convert** | `plk ingest`, `plk ocr`, `plk audit-pdfs` | PDF -> `=== p.N ===` Markdown + cropped `images/` + SHA-256 `meta.yaml`, OCR, 6-point audit |
+| **3. Verify** | `plk cards`, `plk check`, `plk meta-health`, `plk triage-apply` | Build `summary.md` & TSVs from YAML with verbatim quote verification, OpenAlex metadata audit |
+| **4. Graph** | `plk backfill`, `plk rel-context`, `plk check-relations`, `plk cites`, `plk graph` | Batch relation backfill, 4-source citation audit (`H x T x O x Y`), compile `evo_graph.html` |
+| **5. Retrieve** | `plk search`, `plk show`, `plk neighbors`, `plk path`, `plk vocab` | Multi-signal search (problem ID, vocab, alias, `--fulltext`), multi-hop graph traversal |
 
-### 可複製 Prompt 範本（`prompts/`）
-- [`00_AGENT_LITERATURE_RULES.md`](prompts/00_AGENT_LITERATURE_RULES.md)：讀文獻防幻覺鐵律（路徑＋行號＋頁碼＋≤25 字短引用＋`【原文】/【推論】/【一般經驗】`三分法＋自檢表）
-- [`01_CLAUDE_SYSTEM_PROMPT.md`](prompts/01_CLAUDE_SYSTEM_PROMPT.md)：主導 AI 系統設置與省 Token 原則
-- [`02_PROMPT_SURVEY_AND_GAP.md`](prompts/02_PROMPT_SURVEY_AND_GAP.md)：Perplexity／Deep Research 廣度 Survey ＋ 依缺口補論文 Prompt
-- [`03_PROMPT_TRIAGE_AND_CONVERT.md`](prompts/03_PROMPT_TRIAGE_AND_CONVERT.md)：既有論文清倉分級 ＋ PDF 轉換／OCR 指令
-- [`04_PROMPT_CARDS_AND_TAGS.md`](prompts/04_PROMPT_CARDS_AND_TAGS.md)：讓 AI 寫 `cards_bN.yaml` 並通過逐字檢查的 Prompt
-- [`05_PROMPT_RELATION_NETWORK.md`](prompts/05_PROMPT_RELATION_NETWORK.md)：建立關係網、四源引用核對與編譯演進圖 Prompt
+### Ready-to-Use Prompt Templates
+- **English**: [`prompts/en/`](prompts/en/) (`00_AGENT_LITERATURE_RULES.md` through `05_PROMPT_RELATION_NETWORK.md`)
+- **繁體中文**: [`prompts/`](prompts/) (`00_AGENT_LITERATURE_RULES.md` through `05_PROMPT_RELATION_NETWORK.md`)
 
 ---
 
-## 測試（Tests）
+## Development, Tests & Contributing
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## 授權（License）
+See [`ROADMAP.md`](ROADMAP.md) for `good first issue` ideas (Marker/Docling backend, BibTeX/Zotero importer, MCP server wrapper, Obsidian exporter, domain presets) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for guidelines.
 
-MIT License — 歡迎 Fork 並依你的研究領域客製化使用。**請注意切勿將受版權保護的論文原始 PDF 推送到公開 GitHub repository。**
+## License
+
+MIT License — see [`LICENSE`](LICENSE). **Never commit copyrighted PDFs or private API keys to a public repository.**

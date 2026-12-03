@@ -199,6 +199,22 @@ class PaperLibraryKitTests(unittest.TestCase):
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("引句找不到", res.stdout)
 
+    def test_plk_cli_init_and_commands(self):
+        from paper_library_kit.cli import main as plk_main
+        target = self.tmp / "cli_proj"
+        self.assertEqual(plk_main(["init", str(target)]), 0)
+        self.assertTrue((target / "config/paper_config.yaml").is_file())
+        self.assertTrue((target / "papers/triage/core_tags.tsv").is_file())
+        self.assertTrue((target / "prompts/en/00_AGENT_LITERATURE_RULES.md").is_file())
+
+        old_cwd = os.getcwd()
+        try:
+            os.chdir(target)
+            self.assertEqual(plk_main(["check", "papers/triage/core_tags.tsv"]), 0)
+            self.assertEqual(plk_main(["vocab"]), 0)
+        finally:
+            os.chdir(old_cwd)
+
 
 if __name__ == "__main__":
     unittest.main()
