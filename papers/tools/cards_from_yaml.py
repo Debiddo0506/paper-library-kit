@@ -52,7 +52,9 @@ def main():
     ap.add_argument('--id-folder', action='store_true', help='寫進表的 id 用資料夾名（預設用 YAML 裡的 id）')
     ap.add_argument('--source', default='wanted_batch1')
     ap.add_argument('--force', action='store_true')
+    ap.add_argument('--lang', choices=['en', 'zh-TW'], default=None)
     a = ap.parse_args()
+    en = cfg.get_lang(a.lang) == 'en'
     cards = yaml.safe_load(open(a.yaml, encoding='utf-8')) or []
     ing = {r['id']: r for r in csv.DictReader(open(os.path.join(ROOT, a.ingest), encoding='utf-8'), delimiter='\t')}
     tri_rows, ct_rows, idx_rows, errs = {}, {}, [], []
@@ -68,7 +70,8 @@ def main():
         for k in c.get('kn') or []:
             loc = locate(lines, k['q'])
             if not loc:
-                errs.append(f'{i}: 引句找不到 «{k["q"][:70]}»')
+                msg = f'{i}: Quote not found «{k["q"][:70]}»' if en else f'{i}: 引句找不到 «{k["q"][:70]}»'
+                errs.append(msg)
                 continue
             s, e, p = loc
             src = k.get('src') or f'p.{p}'
@@ -175,7 +178,7 @@ def main():
         head = [re.sub(r'(\*\*文獻總數\*\*：\D*?)\d+(\s*篇)', lambda m: f'{m.group(1)}{len(body)}{m.group(2)}', l, count=1) for l in txt[:h + 1]]
         tail = txt[e:]
         open(p, 'w', encoding='utf-8').write('\n'.join(head + body + tail))
-    print(f'寫入 {len(tri_rows)} 篇；錯誤 {len(errs)}')
+    print(f'Wrote {len(tri_rows)} paper(s); errors: {len(errs)}' if en else f'寫入 {len(tri_rows)} 篇；錯誤 {len(errs)}')
     sys.exit(1 if errs else 0)
 
 

@@ -23,25 +23,27 @@
 
 ## 5 分鐘快速開始
 
-### 方式 A：從 PyPI 直接安裝 `plk` CLI（推薦）
+### 方式 A：30 秒免 PDF 試玩 15 篇真實 AI Agent / RAG 論文 Demo
+```bash
+pip install paper-library-kit
+plk demo                    # 自動建立範例知識庫＋互動演化圖（亦支援 plk mcp --demo）
+```
+
+### 方式 B：從 PyPI 安裝建立自己的論文庫（`v0.2.0`）
 ```bash
 pip install "paper-library-kit[all]"   # 或只裝核心 CLI：pip install paper-library-kit
 plk init ./my-research                 # 在任意專案一鍵建好骨架與 tools
 cd my-research
+plk import-bib refs.bib                # 匯入現有 Zotero / Overleaf .bib 書目
+plk ingest --arxiv 2310.06770          # 或直接抓 arXiv PDF 與書目（支援 --lang en 切換全英文輸出）
 ```
 
-### 方式 B：直接用 `uvx` 啟動 MCP Server（免手動 Clone）
+### 方式 C：直接用 `uvx` 啟動 MCP Server（免手動 Clone）
 已登錄至 Official MCP Registry（`io.github.Debiddo0506/paper-library-kit`）與 [Glama MCP Servers](https://glama.ai/mcp/servers/Debiddo0506/paper-library-kit)：
 ```bash
+uvx --from "paper-library-kit[mcp]" plk mcp --demo
+# 或指定自己的研究專案目錄：
 uvx --from "paper-library-kit[mcp]" plk mcp --project-dir /absolute/path/to/my-research
-```
-
-### 方式 C：從原始碼試玩 16 篇真實 AI Agent / RAG 論文 Demo
-```bash
-git clone https://github.com/Debiddo0506/paper-library-kit.git
-cd paper-library-kit
-python examples/demo_build.py
-# 接著用瀏覽器打開 examples/demo_evo_graph.html
 ```
 
 ---

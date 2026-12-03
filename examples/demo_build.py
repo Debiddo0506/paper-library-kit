@@ -313,86 +313,95 @@ DEMO_PROBLEMS = """# Research Problems (Demo: AI Agents & Hallucination Control)
 """
 
 
+def build_demo_project(tmp: Path, source_root: Path | None = None, build_html: bool = True) -> Path:
+    src_root = source_root or ROOT
+    tmp.mkdir(parents=True, exist_ok=True)
+    for item in src_root.iterdir():
+        if item.name in (".git", "tests", "examples", ".github", "__pycache__", "paper_library_kit", ".pytest_cache"):
+            continue
+        dst = tmp / item.name
+        if item.is_dir():
+            if not dst.exists():
+                shutil.copytree(item, dst)
+        elif not dst.exists():
+            shutil.copy2(item, dst)
+
+    cfg_p = tmp / "config/paper_config.yaml"
+    cfg_txt = cfg_p.read_text(encoding="utf-8")
+    cfg_txt = cfg_txt.replace("My-Research-Project", "AI-Agents-RAG-Demo")
+    cfg_txt = cfg_txt.replace("~/Desktop/my_papers_pdf", (tmp / "pdf_archive").as_posix())
+    cfg_txt = cfg_txt.replace(r"C:\\Users\\YourName\\Desktop\\my_papers_pdf", (tmp / "pdf_archive").as_posix())
+    cfg_p.write_text(cfg_txt, encoding="utf-8")
+    (tmp / "docs/research_problems.md").write_text(DEMO_PROBLEMS, encoding="utf-8")
+
+    subprocess.run([sys.executable, "init_library.py"], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+
+    ingest_lines = ["id\tfolder\tbatch\tdoi\tfirst_author\tyear\tvenue\ttitle"]
+    yaml_lines = []
+    for p in DEMO_PAPERS:
+        folder = f"papers/{p['topic']}/ai_readable/{p['folder']}"
+        d = tmp / folder
+        (d / "images").mkdir(parents=True, exist_ok=True)
+        (d / "meta.yaml").write_text(
+            f"title: {json.dumps(p['title'])}\n"
+            f"authors: {json.dumps(p['author'])}\n"
+            f"venue: {json.dumps(p['venue'])}\n"
+            f"year: {p['year']}\n"
+            f"doi: {json.dumps(p['doi'])}\n"
+            f"pages: 1\n"
+            f"pdf_file: {json.dumps(p['id'] + '.pdf')}\n"
+            f"pdf_sha256: \"demo\"\n"
+            f"pdf_location: {json.dumps(p['topic'] + '/pdf/' + p['id'] + '.pdf')}\n",
+            encoding="utf-8",
+        )
+        md_name = f"{p['folder']}.md"
+        ref_sec = f"\n# References\n{p['refs']}" if p["refs"] else ""
+        (d / md_name).write_text(f"=== p.1 ===\n\n{p['abstract']}\n{ref_sec}", encoding="utf-8")
+        ingest_lines.append(
+            f"{p['id']}\t{folder}\tdemo#1\t{p['doi']}\t{p['author']}\t{p['year']}\t{p['venue']}\t{p['title']}"
+        )
+        yaml_lines.append(
+            f"- id: {p['id']}\n"
+            f"  relations: {json.dumps(p['relations'])}\n"
+            f"  cat: {json.dumps(p['topic'])}\n"
+            f"  title_short: {json.dumps(p['title'][:45])}\n"
+            f"  tier: core\n"
+            f"  blocks: {json.dumps(p['blocks'])}\n"
+            f"  process_v: {json.dumps(p['venue'] + ' ' + str(p['year']))}\n"
+            f"  reason: {json.dumps(p['title'][:35])}\n"
+            f"  symptoms: {json.dumps(p['symptoms'])}\n"
+            f"  problems: {json.dumps(p['problems'])}\n"
+            f"  core_a: {p['core_a']}\n"
+            f"  core_a_reason: {json.dumps(p['title'])}\n"
+            f"  highlight: {json.dumps(p['kv'])}\n"
+            f"  use: |\n    {p['abstract']}\n"
+            f"  infer: |\n    Demonstrates verifiable citation and metric extraction.\n"
+            f"  kn:\n"
+            f"    - v: {json.dumps(p['kv'])}\n"
+            f"      src: {json.dumps(p['src'])}\n"
+            f"      q: {json.dumps(p['q'])}\n"
+        )
+
+    (tmp / "papers/triage/ingest_demo.tsv").write_text("\n".join(ingest_lines) + "\n", encoding="utf-8")
+    (tmp / "papers/triage/cards_demo.yaml").write_text("\n".join(yaml_lines), encoding="utf-8")
+    subprocess.run(
+        [sys.executable, "papers/tools/cards_from_yaml.py", "papers/triage/cards_demo.yaml",
+         "--ingest", "papers/triage/ingest_demo.tsv", "--source", "demo"],
+        cwd=tmp, check=True, stdout=subprocess.DEVNULL,
+    )
+    subprocess.run([sys.executable, "papers/tools/check_core_tags.py", "papers/triage/core_tags.tsv"], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, "papers/tools/check_relations.py"], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, "papers/tools/cite_audit.py", "--offline"], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+    if build_html:
+        subprocess.run([sys.executable, "papers/tools/evo_graph.py", "check"], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, "papers/tools/evo_graph.py", "build"], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+    return tmp
+
+
 def main():
     tmp = Path(tempfile.mkdtemp(prefix="plk_demo_"))
     try:
-        for item in ROOT.iterdir():
-            if item.name in (".git", "tests", "examples", ".github", "__pycache__", "paper_library_kit", ".pytest_cache"):
-                continue
-            dst = tmp / item.name
-            if item.is_dir():
-                shutil.copytree(item, dst)
-            else:
-                shutil.copy2(item, dst)
-
-        cfg_p = tmp / "config/paper_config.yaml"
-        cfg_txt = cfg_p.read_text(encoding="utf-8")
-        cfg_txt = cfg_txt.replace("My-Research-Project", "AI-Agents-RAG-Demo")
-        cfg_txt = cfg_txt.replace("~/Desktop/my_papers_pdf", str(tmp / "pdf_archive"))
-        cfg_p.write_text(cfg_txt, encoding="utf-8")
-        (tmp / "docs/research_problems.md").write_text(DEMO_PROBLEMS, encoding="utf-8")
-
-        subprocess.run([sys.executable, "init_library.py"], cwd=tmp, check=True)
-
-        ingest_lines = ["id\tfolder\tbatch\tdoi\tfirst_author\tyear\tvenue\ttitle"]
-        yaml_lines = []
-        for p in DEMO_PAPERS:
-            folder = f"papers/{p['topic']}/ai_readable/{p['folder']}"
-            d = tmp / folder
-            (d / "images").mkdir(parents=True, exist_ok=True)
-            (d / "meta.yaml").write_text(
-                f"title: {json.dumps(p['title'])}\n"
-                f"authors: {json.dumps(p['author'])}\n"
-                f"venue: {json.dumps(p['venue'])}\n"
-                f"year: {p['year']}\n"
-                f"doi: {json.dumps(p['doi'])}\n"
-                f"pages: 1\n"
-                f"pdf_file: {json.dumps(p['id'] + '.pdf')}\n"
-                f"pdf_sha256: \"demo\"\n"
-                f"pdf_location: {json.dumps(p['topic'] + '/pdf/' + p['id'] + '.pdf')}\n",
-                encoding="utf-8",
-            )
-            md_name = f"{p['folder']}.md"
-            ref_sec = f"\n# References\n{p['refs']}" if p["refs"] else ""
-            (d / md_name).write_text(f"=== p.1 ===\n\n{p['abstract']}\n{ref_sec}", encoding="utf-8")
-            ingest_lines.append(
-                f"{p['id']}\t{folder}\tdemo#1\t{p['doi']}\t{p['author']}\t{p['year']}\t{p['venue']}\t{p['title']}"
-            )
-            yaml_lines.append(
-                f"- id: {p['id']}\n"
-                f"  relations: {json.dumps(p['relations'])}\n"
-                f"  cat: {json.dumps(p['topic'])}\n"
-                f"  title_short: {json.dumps(p['title'][:45])}\n"
-                f"  tier: core\n"
-                f"  blocks: {json.dumps(p['blocks'])}\n"
-                f"  process_v: {json.dumps(p['venue'] + ' ' + str(p['year']))}\n"
-                f"  reason: {json.dumps(p['title'][:35])}\n"
-                f"  symptoms: {json.dumps(p['symptoms'])}\n"
-                f"  problems: {json.dumps(p['problems'])}\n"
-                f"  core_a: {p['core_a']}\n"
-                f"  core_a_reason: {json.dumps(p['title'])}\n"
-                f"  highlight: {json.dumps(p['kv'])}\n"
-                f"  use: |\n    {p['abstract']}\n"
-                f"  infer: |\n    Demonstrates verifiable citation and metric extraction.\n"
-                f"  kn:\n"
-                f"    - v: {json.dumps(p['kv'])}\n"
-                f"      src: {json.dumps(p['src'])}\n"
-                f"      q: {json.dumps(p['q'])}\n"
-            )
-
-        (tmp / "papers/triage/ingest_demo.tsv").write_text("\n".join(ingest_lines) + "\n", encoding="utf-8")
-        (tmp / "papers/triage/cards_demo.yaml").write_text("\n".join(yaml_lines), encoding="utf-8")
-        subprocess.run(
-            [sys.executable, "papers/tools/cards_from_yaml.py", "papers/triage/cards_demo.yaml",
-             "--ingest", "papers/triage/ingest_demo.tsv", "--source", "demo"],
-            cwd=tmp, check=True,
-        )
-        subprocess.run([sys.executable, "papers/tools/check_core_tags.py", "papers/triage/core_tags.tsv"], cwd=tmp, check=True)
-        subprocess.run([sys.executable, "papers/tools/check_relations.py"], cwd=tmp, check=True)
-        subprocess.run([sys.executable, "papers/tools/cite_audit.py", "--offline"], cwd=tmp, check=True)
-        subprocess.run([sys.executable, "papers/tools/evo_graph.py", "check"], cwd=tmp, check=True)
-        subprocess.run([sys.executable, "papers/tools/evo_graph.py", "build"], cwd=tmp, check=True)
-
+        build_demo_project(tmp, source_root=ROOT, build_html=True)
         out_html = ROOT / "examples" / "demo_evo_graph.html"
         out_html.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(tmp / "papers/triage/evo_graph.html", out_html)

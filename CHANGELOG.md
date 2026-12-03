@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.2.0] - 2026-12-03
+### Added
+- **Zero-setup demo (`plk demo` & `plk mcp --demo`)**: Bundles the 15-paper AI-Agent/RAG sample library so users can test CLI search/graph queries or launch an MCP stdio server immediately without preparing local PDFs (`uvx --from "paper-library-kit[mcp]" plk mcp --demo`).
+- **English CLI output mode (`--lang en` / `PLK_LANG=en`)**: Added `--lang en|zh-TW` across `plk`, `check_core_tags.py`, `find_paper.py`, `gap_scan.py`, `lit_search.py`, `cards_from_yaml.py`, `import_bib.py`, and `paper_graph.py` (closes [#8](https://github.com/Debiddo0506/paper-library-kit/issues/8)).
+- **BibTeX importer (`plk import-bib`)**: Pure-Python `.bib` parser with nested-brace cleanup, arXiv `eprint` -> DOI normalization, deduplication against existing `triage.tsv`, and `ingest_bib.tsv` + `meta.yaml` stub generation (closes [#2](https://github.com/Debiddo0506/paper-library-kit/issues/2)).
+- **Direct arXiv fetcher (`plk ingest --arxiv`)**: Fetches arXiv Atom metadata + PDFs directly from IDs or URLs and defers `pymupdf` import so metadata helpers work cleanly in core-only installs (closes [#3](https://github.com/Debiddo0506/paper-library-kit/issues/3)).
+
 ## [0.1.3] - 2026-12-03
 ### Added
 - Official MCP Registry metadata (`server.json` and `<!-- mcp-name: io.github.Debiddo0506/paper-library-kit -->` in `README.md`) plus automated GitHub OIDC `publish-mcp-registry` job in `.github/workflows/publish.yml`.

@@ -12,6 +12,12 @@ ZH = {
     ('tradeoff', 'out'): '比較', ('tradeoff', 'in'): '被比較於',
     ('cite', 'out'): '引用', ('cite', 'in'): '被引用於',
 }
+EN = {
+    ('improves', 'out'): 'improves', ('improves', 'in'): 'improved by',
+    ('builds_on', 'out'): 'builds on', ('builds_on', 'in'): 'built upon by',
+    ('tradeoff', 'out'): 'trade-off with', ('tradeoff', 'in'): 'compared by',
+    ('cite', 'out'): 'cites', ('cite', 'in'): 'cited by',
+}
 
 
 def _rows(fn):
@@ -97,5 +103,12 @@ class Graph:
         return n, iso
 
 
-def label(typ, dr):
-    return ZH.get((typ, dr), typ)
+def label(typ, dr, lang=None):
+    if lang is None:
+        try:
+            import lib_config as cfg
+            lang = cfg.get_lang()
+        except Exception:
+            lang = 'zh-TW'
+    table = EN if lang == 'en' else ZH
+    return table.get((typ, dr), typ)

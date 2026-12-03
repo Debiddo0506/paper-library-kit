@@ -105,24 +105,36 @@ def scan_vocab(papers, vocab, lim=2):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--all', action='store_true', help='problems 表含已解的')
+    ap.add_argument('--all', action='store_true', help='Include solved entries in problems table')
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--lang', choices=['en', 'zh-TW'], default=None, help='Output language (en / zh-TW)')
     a = ap.parse_args()
+    en = cfg.get_lang(a.lang) == 'en'
     papers, vocab = fp.load()
     P, B, V = scan_problems(papers, vocab, a.all), scan_blocks(papers), scan_vocab(papers, vocab)
     if a.json:
         print(json.dumps({'problems': P, 'blocks': B, 'vocab': V}, ensure_ascii=False, indent=1))
         return
-    print(f'## 1. 問題 × 論文庫（{len(P)} 條；缺口：無／弱／間接／有）\n')
-    print('| 問題 | 缺口 | 直接掛 | 抽到的詞 | 前 3 篇（分數,core_a） |\n|---|---|---|---|---|')
+    gap_en = {'無': 'none', '弱': 'weak', '間接': 'indirect', '有': 'covered'}
     order = {'無': 0, '弱': 1, '間接': 2, '有': 3}
+    if en:
+        print(f'## 1. Problems x Library ({len(P)} entries; gap: none / weak / indirect / covered)\n')
+        print('| Problem | Gap | Direct | Extracted Terms | Top 3 (score, core_a) |\n|---|---|---|---|---|')
+    else:
+        print(f'## 1. 問題 × 論文庫（{len(P)} 條；缺口：無／弱／間接／有）\n')
+        print('| 問題 | 缺口 | 直接掛 | 抽到的詞 | 前 3 篇（分數,core_a） |\n|---|---|---|---|---|')
     for r in sorted(P, key=lambda r: (order[r['gap']], r['id'])):
-        print(f"| {r['id']} {r['title'][:40]} | {r['gap']} | {','.join(r['direct']) or '—'} | {','.join(r['terms'][:5]) or '—'} | {' '.join(r['top']) or '—'} |")
-    print('\n## 2. 主題／方塊 × 論文數（core_a >= 2 少的在前）\n')
-    print('| 方塊（triage） | 全部 | core | core_a>=2 |\n|---|---|---|---|\n', end='')
+        g_lbl = gap_en.get(r['gap'], r['gap']) if en else r['gap']
+        print(f"| {r['id']} {r['title'][:40]} | {g_lbl} | {','.join(r['direct']) or '—'} | {','.join(r['terms'][:5]) or '—'} | {' '.join(r['top']) or '—'} |")
+    if en:
+        print('\n## 2. Blocks x Papers (lowest core_a >= 2 first)\n')
+        print('| Block (triage) | All | Core | core_a>=2 |\n|---|---|---|---|\n', end='')
+    else:
+        print('\n## 2. 主題／方塊 × 論文數（core_a >= 2 少的在前）\n')
+        print('| 方塊（triage） | 全部 | core | core_a>=2 |\n|---|---|---|---|\n', end='')
     for r in B:
         print(f"| {r['block']} | {r['all']} | {r['core']} | {r['core_a2']} |")
-    print('\n## 3. 幾乎沒人標的詞彙（<= 2 篇）\n')
+    print('\n## 3. Low-Frequency Vocab (<= 2 papers)\n' if en else '\n## 3. 幾乎沒人標的詞彙（<= 2 篇）\n')
     print(' '.join(f"{r['symptom']}({r['n']})" for r in V))
 
 

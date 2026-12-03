@@ -19,15 +19,22 @@ papers/tools/ingest_pdf.py — 新下載的論文 PDF 入庫轉檔（在本機�
 import argparse
 import csv
 import hashlib
+import json
 import re
 import shutil
 import sys
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 try:
     import pymupdf as fitz
 except ImportError:
-    import fitz
+    try:
+        import fitz
+    except ImportError:
+        fitz = None
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -279,50 +286,182 @@ def ingest(pdf: Path, r: dict, root: Path, args) -> dict:
             'status': f'{r["batch"]}→{r["id"]}'}
 
 
+_ARXIV_ID_RE = re.compile(r'(\d{4}\.\d{4,5}(?:v\d+)?|[a-z-]+(?:\.[A-Z]{2})?/\d{7}(?:v\d+)?)', re.I)
+
+
+def normalize_arxiv_id(raw: str) -> str:
+    s = raw.strip()
+    if s.lower().startswith('arxiv:'):
+        s = s.split(':', 1)[1].strip()
+    s = re.sub(r'\.pdf$', '', s, flags=re.I)
+    m = _ARXIV_ID_RE.search(s)
+    if not m:
+        raise ValueError(f'Unrecognized arXiv ID or URL: {raw}')
+    return m.group(1)
+
+
+def parse_arxiv_atom(xml_text: str) -> list[dict]:
+    ns = {'atom': 'http://www.w3.org/2005/Atom'}
+    root = ET.fromstring(xml_text)
+    out = []
+    for entry in root.findall('atom:entry', ns):
+        id_url = (entry.findtext('atom:id', '', ns) or '').strip()
+        arxiv_id = normalize_arxiv_id(id_url) if id_url else ''
+        title = re.sub(r'\s+', ' ', (entry.findtext('atom:title', '', ns) or '').strip())
+        if not title or title == 'Error':
+            continue
+        authors = [re.sub(r'\s+', ' ', (a.findtext('atom:name', '', ns) or '').strip()) for a in entry.findall('atom:author', ns)]
+        first_author = authors[0].split()[-1] if authors and authors[0].split() else 'Unknown'
+        published = (entry.findtext('atom:published', '', ns) or '')[:4]
+        base_id = re.sub(r'v\d+$', '', arxiv_id)
+        out.append({
+            'arxiv_id': arxiv_id,
+            'doi': f'10.48550/arxiv.{base_id}'.lower(),
+            'title': title,
+            'authors': '; '.join(authors) or 'Unknown',
+            'first_author': first_author,
+            'year': published,
+            'venue': 'arXiv',
+            'pdf_url': f'https://arxiv.org/pdf/{arxiv_id}.pdf',
+        })
+    return out
+
+
+def _slug_words(title: str, n: int = 3) -> str:
+    ws = [w for w in re.findall(r'[A-Za-z0-9]+', title) if len(w) >= 2]
+    return ''.join(w.capitalize() for w in ws[:n]) or 'Paper'
+
+
+def fetch_arxiv(items: list[str], topic: str, prefix: str, root: Path, map_path: Path | None, dry_run: bool) -> list[tuple[Path, dict]]:
+    ids = [normalize_arxiv_id(x) for x in items]
+    url = 'https://export.arxiv.org/api/query?id_list=' + urllib.parse.quote(','.join(ids))
+    req = urllib.request.Request(url, headers={'User-Agent': 'paper-library-kit/0.2'})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        metas = parse_arxiv_atom(resp.read().decode('utf-8'))
+    if not metas:
+        raise RuntimeError(f'No arXiv metadata found for: {", ".join(ids)}')
+
+    dest_tsv = map_path or (REPO / 'papers/triage/ingest_arxiv.tsv')
+    existing_rows = load_map(dest_tsv) if dest_tsv.is_file() else []
+    used_ids = {r['id'] for r in existing_rows}
+    triage_p = REPO / 'papers/triage/triage.tsv'
+    if triage_p.is_file():
+        used_ids |= {r['id'] for r in load_map(triage_p)}
+
+    inbox = root / 'inbox'
+    if not dry_run:
+        inbox.mkdir(parents=True, exist_ok=True)
+    idx, plan, added_rows = 1, [], []
+    for k, m in enumerate(metas, 1):
+        while f'{prefix}{idx:02d}' in used_ids:
+            idx += 1
+        pid = f'{prefix}{idx:02d}'
+        used_ids.add(pid)
+        au_tok = re.sub(r'[^A-Za-z0-9]+', '', m['first_author']) or 'Author'
+        folder_name = f"{pid}_{au_tok}_arXiv{m['year']}_{_slug_words(m['title'])}"
+        rel_folder = f'papers/{topic}/ai_readable/{folder_name}'
+        row = {
+            'id': pid,
+            'folder': rel_folder,
+            'batch': f'arxiv#{k:02d}',
+            'doi': m['doi'],
+            'first_author': m['first_author'],
+            'year': m['year'],
+            'venue': 'arXiv',
+            'title': m['title'],
+        }
+        added_rows.append(row)
+        pdf_path = inbox / f"{m['arxiv_id'].replace('/', '_')}.pdf"
+        if dry_run:
+            print(f"  [dry-run] {pid} <- {m['pdf_url']} -> {rel_folder}")
+            continue
+        if not pdf_path.exists():
+            preq = urllib.request.Request(m['pdf_url'], headers={'User-Agent': 'paper-library-kit/0.2'})
+            with urllib.request.urlopen(preq, timeout=60) as presp:
+                pdf_path.write_bytes(presp.read())
+        fdir = REPO / rel_folder
+        (fdir / 'images').mkdir(parents=True, exist_ok=True)
+        yv = int(m['year']) if m['year'].isdigit() else json.dumps(m['year'])
+        (fdir / 'meta.yaml').write_text(
+            f"title: {json.dumps(m['title'], ensure_ascii=False)}\n"
+            f"authors: {json.dumps(m['authors'], ensure_ascii=False)}\n"
+            f"venue: \"arXiv\"\nyear: {yv}\ndoi: {json.dumps(m['doi'])}\n",
+            encoding='utf-8',
+        )
+        plan.append((pdf_path, row))
+
+    if added_rows and not dry_run:
+        dest_tsv.parent.mkdir(parents=True, exist_ok=True)
+        hdr = ['id', 'folder', 'batch', 'doi', 'first_author', 'year', 'venue', 'title']
+        with open(dest_tsv, 'w', encoding='utf-8', newline='') as f:
+            w = csv.DictWriter(f, fieldnames=hdr, delimiter='\t')
+            w.writeheader()
+            w.writerows(existing_rows + added_rows)
+    return plan
+
+
 def main():
+    topics = cfg.topics()
+    default_topic = topics[0] if topics else 'general'
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('root', nargs='?', default=str(cfg.pdf_archive_dir()), help='本機 PDF 封存根目錄（預設讀 paper_config.yaml）')
-    ap.add_argument('--src', nargs='*', default=['inbox', 'wanted_batch1'], help='根目錄下的來源子資料夾')
-    ap.add_argument('--map', required=True, help='入庫對照表 TSV（例如 papers/triage/ingest_b1.tsv）')
-    ap.add_argument('--dry-run', action='store_true', help='只列對應與圖表數，不寫檔、不搬 PDF')
-    ap.add_argument('--force', action='store_true', help='覆寫已存在的 md')
-    ap.add_argument('--copy', action='store_true', help='PDF 用複製而不是搬移')
-    ap.add_argument('--pages', action='store_true', help='另存 pages/ 150 DPI 整頁圖（不進 repo）')
-    ap.add_argument('--only', nargs='*', help='只處理這些 ID')
+    ap.add_argument('root', nargs='?', default=str(cfg.pdf_archive_dir()), help='Local PDF archive root (default from paper_config.yaml)')
+    ap.add_argument('--src', nargs='*', default=['inbox', 'wanted_batch1'], help='Source subfolders under archive root')
+    ap.add_argument('--map', default=None, help='Ingest mapping TSV (e.g. papers/triage/ingest_b1.tsv)')
+    ap.add_argument('--arxiv', nargs='+', default=None, help='Fetch arXiv paper(s) by ID or URL directly')
+    ap.add_argument('--topic', default=default_topic, help=f'Target topic for --arxiv imports (default: {default_topic})')
+    ap.add_argument('--prefix', default='A', help='ID prefix for --arxiv imports (default: A)')
+    ap.add_argument('--dry-run', action='store_true', help='Preview plan without writing files or moving PDFs')
+    ap.add_argument('--force', action='store_true', help='Overwrite existing Markdown')
+    ap.add_argument('--copy', action='store_true', help='Copy PDF instead of moving')
+    ap.add_argument('--pages', action='store_true', help='Render 150 DPI full pages to pages/ (gitignored)')
+    ap.add_argument('--only', nargs='*', help='Process only these paper IDs')
     args = ap.parse_args()
 
-    root = Path(args.root)
-    rows = load_map(Path(args.map))
-    if args.only:
-        rows = [r for r in rows if r['id'] in args.only]
-    pdfs = []
-    for s in args.src:
-        d = root / s
-        if not d.is_dir():
-            print(f'⚠ 找不到來源資料夾 {d}')
-            continue
-        pdfs += sorted(d.glob('*.pdf'))
-    print(f'來源 PDF {len(pdfs)} 個（來自 {root}）；對照表 {len(rows)} 篇')
+    if not args.map and not args.arxiv:
+        ap.error('Provide --map <ingest.tsv> or --arxiv <ID_or_URL...>')
 
-    plan, used, bad = [], {}, []
-    for p in pdfs:
-        r, how, sc = match_pdf(p, rows)
-        if r is None:
-            bad.append(f'{p.name}：{how}')
-        elif r['id'] in used:
-            bad.append(f'{p.name}：和 {used[r["id"]]} 都對到 {r["id"]}')
-        else:
-            used[r['id']] = p.name
-            plan.append((p, r))
-            print(f'  {r["id"]:4s} ← {p.name}（{how}{"" if how == "DOI" else f" {sc:.2f}"}）')
-    missing = [r['id'] for r in rows if r['id'] not in used]
-    if bad:
-        print('⚠ 對不上的 PDF：\n  ' + '\n  '.join(bad))
-    if missing:
-        print(f'⚠ 對照表裡沒找到 PDF 的 ID：{" ".join(missing)}')
-    if bad and not args.dry_run and not args.only:
-        print('有對不上的 PDF：先處理再跑；只處理對上的用 --only <ID…>')
-        sys.exit(1)
+    root = Path(args.root)
+    if args.arxiv:
+        plan = fetch_arxiv(args.arxiv, args.topic, args.prefix, root, Path(args.map) if args.map else None, args.dry_run)
+        if args.dry_run:
+            return
+        if fitz is None:
+            print('Downloaded arXiv PDF(s) and wrote ingest_arxiv.tsv. Install `pip install "paper-library-kit[pdf]"` to extract Markdown/figures.')
+            return
+    else:
+        if fitz is None:
+            sys.exit('PDF conversion requires pymupdf: run `pip install "paper-library-kit[pdf]"`')
+        rows = load_map(Path(args.map))
+        if args.only:
+            rows = [r for r in rows if r['id'] in args.only]
+        pdfs = []
+        for s in args.src:
+            d = root / s
+            if not d.is_dir():
+                print(f'⚠ 找不到來源資料夾 {d}')
+                continue
+            pdfs += sorted(d.glob('*.pdf'))
+        print(f'來源 PDF {len(pdfs)} 個（來自 {root}）；對照表 {len(rows)} 篇')
+
+        plan, used, bad = [], {}, []
+        for p in pdfs:
+            r, how, sc = match_pdf(p, rows)
+            if r is None:
+                bad.append(f'{p.name}：{how}')
+            elif r['id'] in used:
+                bad.append(f'{p.name}：和 {used[r["id"]]} 都對到 {r["id"]}')
+            else:
+                used[r['id']] = p.name
+                plan.append((p, r))
+                print(f'  {r["id"]:4s} ← {p.name}（{how}{"" if how == "DOI" else f" {sc:.2f}"}）')
+        missing = [r['id'] for r in rows if r['id'] not in used]
+        if bad:
+            print('⚠ 對不上的 PDF：\n  ' + '\n  '.join(bad))
+        if missing:
+            print(f'⚠ 對照表裡沒找到 PDF 的 ID：{" ".join(missing)}')
+        if bad and not args.dry_run and not args.only:
+            print('有對不上的 PDF：先處理再跑；只處理對上的用 --only <ID…>')
+            sys.exit(1)
 
     print('\n開始轉檔' + ('（dry-run）' if args.dry_run else ''))
     new_rows = [x for x in (ingest(p, r, root, args) for p, r in plan) if x]

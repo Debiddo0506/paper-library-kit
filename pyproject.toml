@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "paper-library-kit"
-version = "0.1.3"
+version = "0.2.0"
 description = "Git-native, anti-hallucination literature knowledge graph & AI-readable paper library toolkit for AI coding agents."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -68,6 +68,7 @@ packages = ["paper_library_kit"]
 ".claude" = "paper_library_kit/_bundle/.claude"
 "init_library.py" = "paper_library_kit/_bundle/init_library.py"
 ".gitignore" = "paper_library_kit/_bundle/.gitignore"
+"examples/demo_build.py" = "paper_library_kit/_bundle/examples/demo_build.py"
 
 [tool.hatch.build.targets.sdist]
 include = [

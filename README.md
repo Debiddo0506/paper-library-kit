@@ -66,34 +66,39 @@ flowchart LR
 
 ## Quick Start (30 Seconds)
 
-### Option A: Install from PyPI (Recommended)
+### Option A: Try the 15-Paper Demo Immediately (No PDFs Needed)
+```bash
+pip install paper-library-kit
+plk --lang en demo          # builds sample AI-Agent/RAG library + interactive evo_graph.html
+```
+Or test the MCP server with zero local setup via `uvx`:
+```bash
+uvx --from "paper-library-kit[mcp]" plk mcp --demo
+```
+
+### Option B: Start Your Own Research Library
 ```bash
 pip install "paper-library-kit[all]"   # or `pip install paper-library-kit` for core CLI only
 plk init ./my-research
 cd my-research
+plk --lang en import-bib refs.bib      # import an existing Zotero / Overleaf .bib file
+plk ingest --arxiv 2310.06770          # or fetch arXiv PDF + metadata directly
 ```
-Edit [`config/paper_config.yaml`](config/paper_config.yaml) for your domain (`topics`, `themes` swimlanes, controlled `vocab`, `aliases`, and local `pdf_archive_dir`).
+Edit [`config/paper_config.yaml`](config/paper_config.yaml) for your domain (`topics`, `themes` swimlanes, controlled `vocab`, `aliases`, `lang: en`, and local `pdf_archive_dir`).
 
 > Optional system packages for scanned PDFs: `poppler-utils` (`pdftoppm`/`pdftotext`) and `tesseract-ocr`.  
 > Optional environment variable for high-rate OpenAlex queries: `export OPENALEX_API_KEY=...`
-
-### Option B: Clone & Run the 16-Paper Interactive Demo Locally
-```bash
-git clone https://github.com/Debiddo0506/paper-library-kit.git
-cd paper-library-kit
-python examples/demo_build.py
-# Open examples/demo_evo_graph.html in your browser
-```
 
 ---
 
 ## CLI & Prompt Reference
 
-### Unified `plk` Commands (also runnable via `python papers/tools/*.py`)
+### Unified `plk` Commands (pass `--lang en` or set `lang: en` in `paper_config.yaml`)
 | Stage | Commands | Purpose |
 |---|---|---|
+| **0. Quick Start** | `plk init`, `plk demo`, `plk import-bib` | Initialize project, launch 15-paper demo, import BibTeX `.bib` into `ingest_bib.tsv` |
 | **1. Survey** | `plk lit search`, `plk verify`, `plk chain`, `plk gap` | Crossref/OpenAlex search, DOI anti-hallucination verification, citation chains, problem-gap scan |
-| **2. Convert** | `plk ingest`, `plk ocr`, `plk audit-pdfs` | PDF -> `=== p.N ===` Markdown + cropped `images/` + SHA-256 `meta.yaml`, OCR, 6-point audit |
+| **2. Convert** | `plk ingest [--arxiv]`, `plk ocr`, `plk audit-pdfs` | PDF / arXiv -> `=== p.N ===` Markdown + cropped `images/` + SHA-256 `meta.yaml`, OCR, 6-point audit |
 | **3. Verify** | `plk cards`, `plk check`, `plk meta-health`, `plk triage-apply` | Build `summary.md` & TSVs from YAML with verbatim quote verification, OpenAlex metadata audit |
 | **4. Graph** | `plk backfill`, `plk rel-context`, `plk check-relations`, `plk cites`, `plk graph` | Batch relation backfill, 4-source citation audit (`H x T x O x Y`), compile `evo_graph.html` |
 | **5. Retrieve** | `plk search`, `plk show`, `plk neighbors`, `plk path`, `plk vocab` | Multi-signal search (problem ID, vocab, alias, `--fulltext`), multi-hop graph traversal |
@@ -110,6 +115,8 @@ Listed on PyPI, the **Official MCP Registry** (`io.github.Debiddo0506/paper-libr
 
 ### Zero-Clone Launch via `uvx`
 ```bash
+uvx --from "paper-library-kit[mcp]" plk mcp --demo
+# Or point at your own initialized research directory:
 uvx --from "paper-library-kit[mcp]" plk mcp --project-dir /absolute/path/to/my-research
 ```
 Or install into your Python environment with `pip install "paper-library-kit[mcp]"` and run `plk mcp --project-dir ...`. Without `--project-dir`, `plk` looks for an initialized library in the current working directory.

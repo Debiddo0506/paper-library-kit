@@ -4,15 +4,15 @@ Contributions are very welcome! Below are concrete, self-contained tasks suited 
 
 ## Parsers & Importers
 - [ ] **Optional Marker / Docling backend for `ingest_pdf.py`** (`--parser pymupdf|marker|docling`) for equation-heavy PDFs.
-- [ ] **BibTeX / RIS / Zotero CSV importer** -> auto-generate `ingest_bN.tsv` and pre-populated `meta.yaml`.
-- [ ] **arXiv URL / ID direct downloader** (`plk ingest --arxiv 2310.06770`) fetching PDF + metadata in one command.
+- [x] **BibTeX importer** (`plk import-bib`) -> auto-generate `ingest_bib.tsv` and pre-populated `meta.yaml` ([#2](https://github.com/Debiddo0506/paper-library-kit/issues/2)). *(RIS / Zotero CSV extensions welcome!)*
+- [x] **arXiv URL / ID direct downloader** (`plk ingest --arxiv 2310.06770`) fetching PDF + metadata in one command ([#3](https://github.com/Debiddo0506/paper-library-kit/issues/3)).
 - [ ] **Improved multi-column / multi-panel figure bounding-box detector** in `ingest_pdf.py`.
 
 ## Verification & Search
 - [ ] **BM25 ranking fallback in `find_paper.py --fulltext`** (zero-dependency pure Python BM25 scoring).
 - [ ] **Optional local embedding / hybrid rerank plugin** (`--semantic`, optional dependency) while keeping exact TSV/quote checks.
 - [ ] **Auto-quote locator helper** (`plk quote-find <ID> "partial phrase"`) returning exact line numbers, page marker, and clean `«...»` string.
-- [ ] **English CLI output mode (`--lang en`)** across `check_core_tags.py`, `find_paper.py`, and `gap_scan.py`.
+- [x] **English CLI output mode (`--lang en` / `PLK_LANG=en`)** across `check_core_tags.py`, `find_paper.py`, `gap_scan.py`, `lit_search.py`, and `cards_from_yaml.py` ([#8](https://github.com/Debiddo0506/paper-library-kit/issues/8)).
 
 ## Exporters & Agent Integrations
 - [ ] **Obsidian Vault exporter** (`summary.md` + `[[wikilinks]]` for `builds_on`/`improves`/`tradeoff`).

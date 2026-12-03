@@ -159,3 +159,11 @@ def alias_map() -> dict[str, str]:
 def retag_keywords() -> dict[str, str]:
     raw = load_config().get("retag_keywords")
     return {str(k): str(v) for k, v in raw.items()} if isinstance(raw, dict) else {}
+
+
+def get_lang(explicit: str | None = None) -> str:
+    raw = (explicit or os.environ.get("PLK_LANG") or str(load_config().get("lang") or "")).strip().lower()
+    if raw in ("en", "en-us", "en-gb", "english"):
+        return "en"
+    return "zh-TW"
+

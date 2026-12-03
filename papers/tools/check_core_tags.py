@@ -61,9 +61,11 @@ def main():
     ap.add_argument('tsv', nargs='?', default=os.path.join(ROOT, 'papers/triage/core_tags.tsv'))
     ap.add_argument('--sample', type=int, default=6)
     ap.add_argument('--seed', type=int, default=1)
-    ap.add_argument('--extra-vocab', default='', help='逗號分隔，暫時接受的新詞')
-    ap.add_argument('--allow-empty-rel', action='store_true', help='允許 relations 留「-」')
+    ap.add_argument('--extra-vocab', default='', help='Comma-separated temporary vocab terms')
+    ap.add_argument('--allow-empty-rel', action='store_true', help='Allow blank relations "-"')
+    ap.add_argument('--lang', choices=['en', 'zh-TW'], default=None, help='Output language (en / zh-TW)')
     a = ap.parse_args()
+    en = cfg.get_lang(a.lang) == 'en'
     vocab = VOCAB | set(filter(None, a.extra_vocab.split(',')))
     tri = list(csv.DictReader(open(os.path.join(ROOT, 'papers/triage/triage.tsv'), encoding='utf-8'), delimiter='\t'))
     ids = collections.defaultdict(list)
@@ -77,10 +79,33 @@ def main():
     rows = list(csv.DictReader(open(a.tsv, encoding='utf-8'), delimiter='\t'))
     err = collections.Counter()
 
+    def klabel(k):
+        return {
+            '重複': 'duplicate',
+            '詞彙': 'vocab',
+            '問題編號': 'problem-id',
+            '關係未填': 'missing-relations',
+            'relations 格式': 'relations-format',
+            'relations id': 'relations-id',
+            'relations 出處': 'relations-source',
+            '數字出處': 'missing-number-source',
+            '數字查無': 'number-not-found',
+            '無引句': 'missing-quote',
+            '引句含圖檔文字或 LaTeX 殘留': 'artifact-in-quote',
+            '引句不在本文': 'quote-not-in-body',
+            '引句無此數值': 'value-not-in-quote',
+            '引句無此單位': 'unit-not-in-quote',
+            '數值與單位不相鄰': 'number-unit-not-adjacent',
+            'evidence 格式': 'evidence-format',
+            'evidence 檔案': 'evidence-file',
+            'evidence 行號': 'evidence-line',
+        }.get(k, k) if en else k
+
     def bad(kind, msg):
-        err[kind] += 1
-        if err[kind] <= 40:
-            print(f'  ✗ [{kind}] {msg}')
+        key = klabel(kind)
+        err[key] += 1
+        if err[key] <= 40:
+            print(f'  ✗ [{key}] {msg}')
 
     seen = collections.Counter(r['id'] for r in rows)
     for k, v in seen.items():
@@ -90,19 +115,19 @@ def main():
     for r in rows:
         i = r['id']
         if i not in ids:
-            bad('id', f'{i} 不在 triage.tsv 或資料夾不存在')
+            bad('id', f'{i} not in triage.tsv or folder missing' if en else f'{i} 不在 triage.tsv 或資料夾不存在')
         for s in filter(None, r['symptoms'].split(';')):
             if s.strip() not in vocab:
                 bad('詞彙', f'{i}: {s}')
         for p in filter(lambda x: x and x != '-', r['problems'].split(';')):
             p = p.strip()
             if p not in ptitle:
-                bad('問題編號', f'{i}: {p} 不存在於 {dp_path.name}')
+                bad('問題編號', f'{i}: {p} missing in {dp_path.name}' if en else f'{i}: {p} 不存在於 {dp_path.name}')
             else:
                 byprob[p].append(i)
         relv = r['relations'].strip()
         if relv in ('', '-') and not a.allow_empty_rel:
-            bad('關係未填', f'{i}：relations 不可留空或「-」，庫內無相關篇請寫 none[理由]')
+            bad('關係未填', f'{i}: relations cannot be empty or "-" (use none[reason])' if en else f'{i}：relations 不可留空或「-」，庫內無相關篇請寫 none[理由]')
         for rel in filter(lambda x: x and x != '-' and not x.strip().startswith('none['), r['relations'].split(';')):
             m = re.match(r'\s*(builds_on|improves|tradeoff):([^\[\s]+)', rel)
             if not m:
@@ -158,16 +183,22 @@ def main():
                 continue
             n = sum(1 for _ in open(fp, encoding='utf-8', errors='ignore'))
             if int(m.group(3) or m.group(2)) > n:
-                bad('evidence 行號', f'{i}: {ev}（檔案 {n} 行）')
-    print(f'\n共 {len(rows)} 列；錯誤統計：{dict(err) or "無"}')
+                bad('evidence 行號', f'{i}: {ev} ({n} lines)' if en else f'{i}: {ev}（檔案 {n} 行）')
+    if en:
+        print(f'\nChecked {len(rows)} row(s); errors: {dict(err) or "none"}')
+    else:
+        print(f'\n共 {len(rows)} 列；錯誤統計：{dict(err) or "無"}')
     if byprob:
-        print('\n── problems 對照 ──')
+        print('\n── Problems Coverage ──' if en else '\n── problems 對照 ──')
         for p, l in sorted(byprob.items()):
             print(f'{p}　{ptitle[p][:50]}\n    ← {", ".join(l)}')
-    print('\n── core_a 分佈 ──', collections.Counter(r['core_a'] for r in rows))
+    print('\n── core_a distribution ──' if en else '\n── core_a 分佈 ──', collections.Counter(r['core_a'] for r in rows))
     if rows:
         random.seed(a.seed)
-        print(f'\n── 抽 {min(a.sample, len(rows))} 篇：key_numbers 與 evidence 第一段前 6 行 ──')
+        if en:
+            print(f'\n── Sample {min(a.sample, len(rows))} paper(s): key_numbers & first 6 lines of evidence ──')
+        else:
+            print(f'\n── 抽 {min(a.sample, len(rows))} 篇：key_numbers 與 evidence 第一段前 6 行 ──')
         for r in random.sample(rows, min(a.sample, len(rows))):
             print(f'\n[{r["id"]}] {r["key_numbers"][:300]}')
             ev = [e for e in r['evidence'].split(';') if 'summary' not in e][:1] or r['evidence'].split(';')[:1]

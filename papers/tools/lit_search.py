@@ -125,6 +125,7 @@ def oa_id(doi):
 
 
 def show(out, a, head=''):
+    en = cfg.get_lang(getattr(a, 'lang', None)) == 'en'
     lib = library()
     for b in out:
         b['in_lib'] = in_lib(b['title'], lib)
@@ -133,12 +134,16 @@ def show(out, a, head=''):
         return
     if head:
         print(head)
-    print('| 年 | 第一作者 | 標題 | 刊物 | 被引 | DOI | 庫內 |\n|---|---|---|---|---|---|---|')
+    if en:
+        print('| Year | First Author | Title | Venue | Cited | DOI | In Lib |\n|---|---|---|---|---|---|---|')
+    else:
+        print('| 年 | 第一作者 | 標題 | 刊物 | 被引 | DOI | 庫內 |\n|---|---|---|---|---|---|---|')
     for b in out:
         print(f"| {b['year']} | {b['first_author']} | {b['title'][:80]} | {b['venue'][:40]} | {b['cited']} | {b['doi'] or b.get('oa_id', '')} | {b['in_lib'] or '—'} |")
 
 
 def cmd_search(a):
+    en = cfg.get_lang(getattr(a, 'lang', None)) == 'en'
     if a.src == 'oa':
         f = 'type:article|book-chapter|book'
         if a.since:
@@ -165,12 +170,16 @@ def cmd_search(a):
     if a.json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return
-    print('| 年 | 第一作者 | 標題 | 刊物 | 被引 | DOI | 庫內 |\n|---|---|---|---|---|---|---|')
+    if en:
+        print('| Year | First Author | Title | Venue | Cited | DOI | In Lib |\n|---|---|---|---|---|---|---|')
+    else:
+        print('| 年 | 第一作者 | 標題 | 刊物 | 被引 | DOI | 庫內 |\n|---|---|---|---|---|---|---|')
     for b in out:
         print(f"| {b['year']} | {b['first_author']} | {b['title'][:80]} | {b['venue'][:40]} | {b['cited']} | {b['doi']} | {b['in_lib'] or '—'} |")
 
 
 def cmd_verify(a):
+    en = cfg.get_lang(getattr(a, 'lang', None)) == 'en'
     text = open(a.file, encoding='utf-8').read()
     rows, lib, seen = [], library(), set()
     for ln in text.splitlines():
@@ -185,43 +194,57 @@ def cmd_verify(a):
             claim = max((c for c in cells if re.search(r'[A-Za-z]{4}', c) and doi not in c.lower()), key=len, default='')
             it = get(f'{CR}/{urllib.parse.quote(doi)}')
             if it is None:
-                rows.append({'doi': doi, 'verdict': 'DOI 錯（404）', 'sim': 0, 'claim': claim[:80], 'real': ''})
+                v_err = 'DOI not found (404)' if en else 'DOI 錯（404）'
+                rows.append({'doi': doi, 'verdict': v_err, 'sim': 0, 'claim': claim[:80], 'real': ''})
                 continue
             b = brief(it['message'])
             s = max(sim(claim, b['title']), max((sim(c, b['title']) for c in cells), default=0))
-            v = 'OK' if s >= 0.8 else ('標題不太合' if s >= 0.5 else 'DOI 錯（指到別篇）')
+            if en:
+                v = 'OK' if s >= 0.8 else ('Title mismatch' if s >= 0.5 else 'DOI mismatch (wrong ref)')
+            else:
+                v = 'OK' if s >= 0.8 else ('標題不太合' if s >= 0.5 else 'DOI 錯（指到別篇）')
             rows.append(dict(b, verdict=v, sim=round(s, 2), claim=claim[:80], real=b['title'][:80], in_lib=in_lib(b['title'], lib)))
             time.sleep(0.2)
     if a.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
         return
-    print('| 判定 | 相似 | DOI | Crossref 實際標題（年，刊物） | 庫內 |\n|---|---|---|---|---|')
+    if en:
+        print('| Verdict | Sim | DOI | Crossref Actual Title (Year, Venue) | In Lib |\n|---|---|---|---|---|')
+    else:
+        print('| 判定 | 相似 | DOI | Crossref 實際標題（年，刊物） | 庫內 |\n|---|---|---|---|---|')
     for r in rows:
         print(f"| {r['verdict']} | {r['sim']} | {r['doi']} | {r['real'] or r['claim']} ({r.get('year','')}, {r.get('venue','')[:30]}) | {r.get('in_lib') or '—'} |")
     bad = [r for r in rows if r['verdict'] != 'OK']
-    print(f"\n共 {len(rows)} 個 DOI：OK {len(rows) - len(bad)}、有問題 {len(bad)}")
+    if en:
+        print(f"\nChecked {len(rows)} DOI(s): OK={len(rows) - len(bad)}, Issues={len(bad)}")
+    else:
+        print(f"\n共 {len(rows)} 個 DOI：OK {len(rows) - len(bad)}、有問題 {len(bad)}")
 
 
 def cmd_cites(a):
     wid, t = oa_id(a.doi)
     out = oa_list({'filter': f'cites:{wid}', 'sort': 'cited_by_count:desc', 'per_page': a.n})
-    show(out, a, f'{t}：被引用（OpenAlex，依被引數取前 {a.n}）')
+    en = cfg.get_lang(getattr(a, 'lang', None)) == 'en'
+    head = f'{t}: Cited by (OpenAlex top {a.n})' if en else f'{t}：被引用（OpenAlex，依被引數取前 {a.n}）'
+    show(out, a, head)
 
 
 def cmd_refs(a):
+    en = cfg.get_lang(getattr(a, 'lang', None)) == 'en'
     if a.src == 'oa':
         w = get(f'{OA}/https://doi.org/{urllib.parse.quote(a.doi)}?select=title,referenced_works')
         if w is None:
-            sys.exit('OpenAlex 查不到這個 DOI')
+            sys.exit('DOI not found in OpenAlex' if en else 'OpenAlex 查不到這個 DOI')
         ids = [u.rsplit('/', 1)[-1] for u in w.get('referenced_works') or []]
         out = []
         for k in range(0, len(ids), 50):
             out += oa_list({'filter': 'ids.openalex:' + '|'.join(ids[k:k + 50]), 'per_page': 50})
         out.sort(key=lambda b: -(b['cited'] or 0))
-        return show(out, a, f"{w.get('title')}：參考文獻 {len(out)} 筆（OpenAlex，依被引數排）")
+        head = f"{w.get('title')}: {len(out)} references (OpenAlex)" if en else f"{w.get('title')}：參考文獻 {len(out)} 筆（OpenAlex，依被引數排）"
+        return show(out, a, head)
     it = get(f'{CR}/{urllib.parse.quote(a.doi)}')
     if it is None:
-        sys.exit('DOI 查不到')
+        sys.exit('DOI not found' if en else 'DOI 查不到')
     refs = it['message'].get('reference') or []
     lib = library()
     out = []
@@ -231,7 +254,10 @@ def cmd_refs(a):
     if a.json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return
-    print(f"{brief(it['message'])['title']}：參考文獻 {len(out)} 筆（出版社有存的）")
+    if en:
+        print(f"{brief(it['message'])['title']}: {len(out)} references (publisher metadata)")
+    else:
+        print(f"{brief(it['message'])['title']}：參考文獻 {len(out)} 筆（出版社有存的）")
     for r in out:
         print(f"  {r['year']} | {r['doi'] or '—'} | {r['title'][:100]} | {r['in_lib'] or ''}")
 
@@ -242,20 +268,24 @@ def main():
     s = sub.add_parser('search')
     s.add_argument('query', nargs='+')
     s.add_argument('-n', type=int, default=10)
-    s.add_argument('--since', help='YYYY 或 YYYY-MM-DD')
+    s.add_argument('--since', help='YYYY or YYYY-MM-DD')
     s.add_argument('--json', action='store_true')
-    s.add_argument('--src', choices=['cr', 'oa'], default='cr', help='cr＝Crossref（預設）、oa＝OpenAlex')
+    s.add_argument('--src', choices=['cr', 'oa'], default='cr', help='cr=Crossref (default), oa=OpenAlex')
+    s.add_argument('--lang', choices=['en', 'zh-TW'], default=None)
     v = sub.add_parser('verify')
     v.add_argument('file')
     v.add_argument('--json', action='store_true')
+    v.add_argument('--lang', choices=['en', 'zh-TW'], default=None)
     r = sub.add_parser('refs')
     r.add_argument('doi')
     r.add_argument('--json', action='store_true')
     r.add_argument('--src', choices=['cr', 'oa'], default='cr')
+    r.add_argument('--lang', choices=['en', 'zh-TW'], default=None)
     c = sub.add_parser('cites')
     c.add_argument('doi')
     c.add_argument('-n', type=int, default=20)
     c.add_argument('--json', action='store_true')
+    c.add_argument('--lang', choices=['en', 'zh-TW'], default=None)
     a = ap.parse_args()
     {'search': cmd_search, 'verify': cmd_verify, 'refs': cmd_refs, 'cites': cmd_cites}[a.cmd](a)
 

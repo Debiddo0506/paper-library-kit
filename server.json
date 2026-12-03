@@ -8,12 +8,12 @@
     "url": "https://github.com/Debiddo0506/paper-library-kit",
     "source": "github"
   },
-  "version": "0.1.3",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "paper-library-kit",
-      "version": "0.1.3",
+      "version": "0.2.0",
       "runtimeHint": "uvx",
       "packageArguments": [
         {
@@ -26,6 +26,12 @@
           "name": "--project-dir",
           "description": "Path to the paper library project directory containing papers/ and index/",
           "format": "filepath",
+          "isRequired": false
+        },
+        {
+          "type": "named",
+          "name": "--demo",
+          "description": "Serve the built-in 15-paper AI-Agent/RAG demo library with zero setup",
           "isRequired": false
         }
       ],

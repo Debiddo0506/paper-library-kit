@@ -10,7 +10,7 @@ import subprocess
 import sys
 from typing import Any
 
-from .cli import _find_project_root
+from .cli import _find_project_root, ensure_demo_project
 
 
 def main(argv: list[str]) -> int:
@@ -20,14 +20,22 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--project-dir",
         type=Path,
-        default=Path.cwd(),
+        default=None,
         help="Find the initialized library from this directory (default: current directory).",
+    )
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="Serve the built-in 15-paper AI-Agent/RAG demo library (no setup required).",
     )
     args = parser.parse_args(argv)
 
-    root = _find_project_root(args.project_dir)
+    if args.demo:
+        root = ensure_demo_project(args.project_dir)
+    else:
+        root = _find_project_root(args.project_dir or Path.cwd())
     if root is None or not (root / "papers/tools/find_paper.py").is_file():
-        parser.exit(1, "No initialized paper library found. Run plk init first.\n")
+        parser.exit(1, "No initialized paper library found. Run plk init first (or pass --demo).\n")
 
     try:
         from mcp.server import MCPServer
