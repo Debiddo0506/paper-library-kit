@@ -3,7 +3,7 @@
 
 用法：python papers/tools/check_core_tags.py papers/triage/core_tags.tsv [--sample 6] [--seed 1]
 """
-import argparse, collections, csv, os, random, re, sys
+import argparse, collections, csv, os, random, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,7 +24,23 @@ def body_text(d):
     return re.sub(r'\s+', ' ', t)
 
 
+QUOTES = str.maketrans({'‘': "'", '’': "'", '‚': "'", '′': "'",
+                        '“': '"', '”': '"', '„': '"', '″': '"',
+                        '‐': '-', '‑': '-', '‒': '-', '—': '-'})
+
+
 def norm(t):
+    """正規化 PDF 抽字常見差異，讓逐字比對不因排版誤判（仍是嚴格比對，非模糊比對）。
+
+    - NFKC：連字 ﬁ/ﬂ/ﬀ → fi/fl/ff、全形英數 → 半形
+    - 去軟連字號 U+00AD 與零寬字元
+    - 行尾斷字 "exam- ple" → "example"（僅限兩側皆為小寫字母）
+    - 彎引號 / 各式破折號 → ASCII
+    """
+    t = unicodedata.normalize('NFKC', t)
+    t = re.sub('[\u00ad\u200b\u200c\u200d\ufeff]', '', t)
+    t = t.translate(QUOTES)
+    t = re.sub(r'(?<=[a-z])-\s+(?=[a-z])', '', t)
     t = re.sub(r'\\text|<br>', ' ', t)
     t = re.sub(r'</?su[pb]>', '', t)
     t = re.sub(r'[*_`$\\{}]', '', t)

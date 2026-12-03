@@ -8,15 +8,23 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    env:
+      PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
-      - name: Install minimal test dependencies
-        run: pip install pyyaml
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: pip install .
       - name: Syntax check all Python tools
+        shell: bash
         run: python -m py_compile init_library.py papers/tools/*.py .claude/hooks/*.py
       - name: Run unit and integration tests
         run: python -m unittest discover -s tests -v

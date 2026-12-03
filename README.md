@@ -3,6 +3,8 @@
 [![CI](https://github.com/Debiddo0506/paper-library-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Debiddo0506/paper-library-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
+[![PyPI](https://img.shields.io/pypi/v/paper-library-kit.svg)](https://pypi.org/project/paper-library-kit/)
+[![Downloads](https://static.pepy.tech/badge/paper-library-kit/month)](https://pepy.tech/project/paper-library-kit)
 
 **Stop letting AI coding agents hallucinate DOIs and burn tokens reading raw PDFs.**
 

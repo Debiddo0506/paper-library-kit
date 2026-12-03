@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "paper-library-kit"
-version = "0.1.0"
+version = "0.1.1"
 description = "Git-native, anti-hallucination literature knowledge graph & AI-readable paper library toolkit for AI coding agents."
 readme = "README.md"
 license = { file = "LICENSE" }

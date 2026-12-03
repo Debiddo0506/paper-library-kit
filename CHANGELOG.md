@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
+
+## [0.1.1] - 2026-12-03
+### Fixed
+- Verbatim quote check no longer gives false negatives on common PDF-extraction artifacts: ligatures (`ﬁ`, `ﬂ`, `ﬃ`), full-width characters, soft hyphens, zero-width characters, line-break hyphenation (`exam- ple`), curly quotes and dash variants. Matching remains exact (no fuzzy matching).
+
+### Added
+- CI matrix: Python 3.10–3.13 on Linux, Windows and macOS.
+- Unit tests for quote normalization (`tests/test_norm.py`).
+- PyPI publishing via Trusted Publishing; Dependabot; `SECURITY.md`, `CODE_OF_CONDUCT.md`, this changelog.
+
+## [0.1.0] - 2026-12-02
+### Added
+- Initial release: `plk` CLI, PDF ingest/OCR, card & tag validators, relation graph, interactive evolution graph, Claude Code hook, bilingual prompts, 16-paper demo.
+
+[0.1.1]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/Debiddo0506/paper-library-kit/releases/tag/v0.1.0
