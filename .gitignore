@@ -1,0 +1,9 @@
+# 原始 PDF 不進 Git（封存於本機電腦資料夾）
+*.pdf
+papers/**/pages/
+__pycache__/
+*.pyc
+.cache/
+.venv/
+venv/
+.DS_Store

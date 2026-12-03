@@ -1,0 +1,97 @@
+# ==============================================================================
+# AI 論文庫設定檔 (paper_config.yaml)
+# 請依你的研究領域修改以下設定，所有 papers/tools/*.py 與 hook 都會自動讀取此檔。
+# ==============================================================================
+
+project_name: "My-Research-Project"
+
+# 研究問題／設計問題清單路徑（相對於專案根目錄；gap_scan.py、find_paper.py、paper_hint.py 會讀它）
+# 條目標題格式建議：### <分類縮寫>-P01 問題標題（例如 ML-P01、SYS-P02）
+problems_file: "docs/research_problems.md"
+
+# 選用：子方塊／模組卡片資料夾（沒有可留空 ""）
+cards_dir: ""
+
+# 原始 PDF 封存根目錄（PDF 不進 Git repo，只留在電腦本機）
+pdf_archive_dir_win: "C:\\Users\\YourName\\Desktop\\my_papers_pdf"
+pdf_archive_dir_unix: "~/Desktop/my_papers_pdf"
+
+# 主題子資料夾（會在 papers/<topic>/ai_readable/ 下建立索引與各篇資料夾）
+topics:
+  - survey
+  - architecture
+  - algorithms
+  - implementation
+
+# 預設的「對應研究目標」標題（寫進每篇 summary.md 的小標）
+default_thesis_head: "`docs/research_problems.md` 研究問題與方法比較"
+
+# ------------------------------------------------------------------------------
+# 技術演進圖（evo_graph.py）泳道設定：由上到下排列
+# 第一個命中的 blocks 標籤會決定該篇論文落在哪條泳道
+# ------------------------------------------------------------------------------
+themes:
+  - key: theory
+    name: "理論與架構"
+    blocks: [architecture, theory, survey, benchmark]
+  - key: method
+    name: "核心方法／演算法"
+    blocks: [algorithm, modeling, optimization, control]
+  - key: impl
+    name: "實作與系統驗證"
+    blocks: [implementation, hardware, deployment, measurement]
+  - key: safety
+    name: "強健性與安全邊界"
+    blocks: [robustness, security, reliability, ablation]
+
+# 若 blocks 沒命中任何泳道，依 papers/<資料夾>/ 的資料夾名稱對應預設泳道
+folder_theme:
+  survey: theory
+  architecture: theory
+  algorithms: method
+  implementation: impl
+
+# ------------------------------------------------------------------------------
+# 控制詞彙表（VOCAB）：check_core_tags.py 與 find_paper.py 使用
+# 建議使用英文小寫＋連字號（kebab-case），代表「技術機制 / 研究痛點 / 症狀」
+# ------------------------------------------------------------------------------
+vocab:
+  - baseline-comparison
+  - scalability
+  - latency-overhead
+  - memory-footprint
+  - accuracy-tradeoff
+  - convergence-stability
+  - generalization-gap
+  - distribution-shift
+  - noise-robustness
+  - hardware-efficiency
+  - quantization-error
+  - ablation-study
+  - theoretical-bound
+  - failure-mode
+
+# ------------------------------------------------------------------------------
+# 中文／口語查詢別名表（find_paper.py 搜尋與 paper_hint 自動提取詞彙用）
+# 左邊為中文或常見縮寫，右邊對應上面的 vocab 詞彙
+# ------------------------------------------------------------------------------
+aliases:
+  擴展性: scalability
+  延遲: latency-overhead
+  記憶體: memory-footprint
+  收斂: convergence-stability
+  泛化: generalization-gap
+  分布偏移: distribution-shift
+  強健性: noise-robustness
+  量化誤差: quantization-error
+  消融: ablation-study
+  基準比較: baseline-comparison
+
+# ------------------------------------------------------------------------------
+# 補標關鍵字正則表（retag_candidates.py：新增 vocab 後用來掃描既有全文）
+# ------------------------------------------------------------------------------
+retag_keywords:
+  scalability: "scalab|large[- ]scale|million|billion|throughput"
+  latency-overhead: "latency|inference time|runtime overhead|wall[- ]clock"
+  convergence-stability: "converg|oscillat|instabilit|divergence|gradient"
+  distribution-shift: "out[- ]of[- ]distribution|ood|domain shift|covariate shift"

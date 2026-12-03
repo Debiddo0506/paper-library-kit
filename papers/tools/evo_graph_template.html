@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>研究文獻演進圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<!-- 由 papers/tools/evo_graph.py 產生：資料在 /*__EVO_DATA__*/ 處填入 -->
+<style>
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --band: #eef1f5; --ink: #16202a; --muted: #5a6574; --line: #d6dce3;
+  --grid: #e6eaef; --accent: #b8460f; --accent-soft: #f3dccd; --improve: #0e7268; --trade: #6d5bb5;
+  --hollow: #8a95a3;
+  --f-head: "IBM Plex Sans", "Noto Sans TC", system-ui, sans-serif;
+  --f-body: "Noto Sans TC", "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1318; --surface: #151c24; --band: #121920; --ink: #e3e8ee; --muted: #93a0af; --line: #2a3542;
+  --grid: #1c252f; --accent: #f08c50; --accent-soft: #4a2c1c; --improve: #3cc2b2; --trade: #a596ea; --hollow: #6c7888;
+  color-scheme: dark } }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.55; margin: 0; padding: 20px 16px 40px }
+.wrap { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px }
+h1 { font-family: var(--f-head); font-weight: 600; font-size: 22px; margin: 0 }
+.sub { color: var(--muted); margin: 2px 0 0; font-size: 13px }
+.stats { display: flex; gap: 18px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+.stats b { color: var(--ink); font-weight: 500; font-size: 15px; display: block }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px }
+.bar label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px }
+.bar input[type=search], .bar select { font: inherit; font-size: 13px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; min-width: 0 }
+.bar input[type=search] { width: 200px; max-width: 100% }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden }
+.seg button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--muted); padding: 4px 10px; cursor: pointer }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--bg) }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-left: auto }
+.legend span { display: inline-flex; align-items: center; gap: 5px }
+.legend svg { overflow: visible }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start }
+@media (max-width: 1000px) { .main { grid-template-columns: minmax(0, 1fr) } }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; display: flex; min-width: 0; position: relative }
+.lanes { flex: 0 0 118px; border-right: 1px solid var(--line); position: relative }
+.lanes div { position: absolute; left: 0; right: 0; padding: 6px 10px; font-family: var(--f-head); font-weight: 500; font-size: 12.5px; line-height: 1.3 }
+.lanes small { display: block; font-family: var(--f-mono); color: var(--muted); font-size: 11px; font-weight: 400 }
+.scroll { overflow-x: auto; flex: 1 1 auto; min-width: 0 }
+svg text { fill: var(--muted); font-family: var(--f-mono); font-size: 10.5px }
+.node { cursor: pointer }
+.node:focus { outline: none }
+.dim { opacity: .14 }
+.edge { fill: none; stroke-width: 1.1 }
+.edge.builds_on { stroke: var(--muted); opacity: .45 }
+.edge.improves { stroke: var(--improve); opacity: .75 }
+.edge.tradeoff { stroke: var(--trade); stroke-dasharray: 3 3; opacity: .75 }
+.edge.hot { opacity: 1; stroke-width: 2 }
+.edge.cites { stroke: var(--muted); opacity: .2; stroke-width: .8 }
+.edge.cites.hot { stroke: var(--ink); opacity: .65; stroke-width: 1.2 }
+.edge.builds_on.hot { stroke: var(--accent) }
+.edge.nocite { stroke-dasharray: 1 3 }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 5px 8px; border-radius: 4px; max-width: 280px; line-height: 1.4; z-index: 5 }
+.tip b { font-family: var(--f-mono); font-weight: 500 }
+aside { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+@media (min-width: 1001px) { aside { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto } }
+.idrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.badge { font-family: var(--f-mono); font-size: 12px; font-weight: 500; padding: 1px 7px; border-radius: 3px; background: var(--accent-soft); color: var(--ink) }
+.pill { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted) }
+aside h2 { font-family: var(--f-head); font-weight: 600; font-size: 15px; margin: 0; line-height: 1.4 }
+.meta { color: var(--muted); font-size: 12.5px }
+.meta a { color: var(--accent) }
+.sec h3 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; font-weight: 500; font-family: var(--f-head) }
+.sec p { margin: 0 }
+.chips { display: flex; flex-wrap: wrap; gap: 5px }
+.chip { font: inherit; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer }
+.chip:hover { border-color: var(--accent) }
+.kn { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px }
+.kn li { font-size: 12.5px; border-left: 2px solid var(--line); padding-left: 8px }
+.kn .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+.kn .loc { color: var(--muted); font-family: var(--f-mono); font-size: 11px }
+.kn details summary { cursor: pointer; color: var(--muted); font-size: 11.5px }
+.kn q { display: block; color: var(--muted); font-size: 12px; margin-top: 2px }
+.rel { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 3px }
+.rel button { font: inherit; text-align: left; background: none; border: 0; padding: 2px 0; color: var(--ink); cursor: pointer; width: 100% }
+.rel button:hover .t { text-decoration: underline }
+.rel .k, .rel .ev { font-family: var(--f-mono); font-size: 11px; color: var(--muted) }
+.chain { font-family: var(--f-mono); font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 8px; white-space: pre-wrap; word-break: break-word }
+.btn { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 4px; padding: 3px 10px; cursor: pointer }
+.path { font-family: var(--f-mono); font-size: 11px; color: var(--muted); word-break: break-all }
+.chains h2 { font-family: var(--f-head); font-weight: 600; font-size: 16px; margin: 4px 0 2px }
+.chains > p { color: var(--muted); margin: 0 0 10px; font-size: 13px; max-width: 70ch }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-width: 0 }
+.card h3 { margin: 0 0 6px; font-size: 13px; font-family: var(--f-head); font-weight: 500; display: flex; justify-content: space-between; gap: 8px }
+.card h3 span { font-family: var(--f-mono); font-size: 11px; color: var(--muted); font-weight: 400 }
+.card ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px }
+.card li button { font: inherit; font-size: 12.5px; background: none; border: 0; padding: 1px 0; text-align: left; color: var(--ink); cursor: pointer; display: grid; grid-template-columns: 38px 64px minmax(0, 1fr); gap: 6px; width: 100% }
+.card li button .y, .card li button .i { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.card li button .s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.card li.sel .i { color: var(--accent) }
+.foot { color: var(--muted); font-size: 12px; max-width: 80ch }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ptitle">研究文獻演進圖</h1>
+      <p class="sub">每一點是一篇文獻，依主題泳道與發表年份排列；彩色連線是人工標的「建立在…之上／改善／取捨」，淡灰線是查核後的庫內引用。</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="bar" role="group" aria-label="篩選">
+    <label for="q">搜尋 <input type="search" id="q" placeholder="編號、標題、作者、venue"></label>
+    <label>分級
+      <span class="seg" id="tier">
+        <button type="button" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" data-v="core" aria-pressed="false">只看 core</button>
+      </span>
+    </label>
+    <label>核心分數
+      <span class="seg" id="score">
+        <button type="button" data-v="0" aria-pressed="true">全部</button>
+        <button type="button" data-v="2" aria-pressed="false">≥ 2</button>
+        <button type="button" data-v="3" aria-pressed="false">3</button>
+      </span>
+    </label>
+    <label for="sym">標籤 <select id="sym"><option value="">（不限）</option></select></label>
+    <label for="prob">問題 <select id="prob"><option value="">（不限）</option></select></label>
+    <label for="blk">子題 <select id="blk"><option value="">（不限）</option></select></label>
+    <label for="onlyrel"><input type="checkbox" id="onlyrel"> 只看有連線的篇</label>
+    <label for="showcites"><input type="checkbox" id="showcites" checked> 顯示全文引用</label>
+    <div class="legend" aria-hidden="true">
+      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)"/></svg>core 3 分</span>
+      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)" fill-opacity=".55"/></svg>2 分</span>
+      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-opacity=".5"/></svg>1 分</span>
+      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="var(--surface)" stroke="var(--hollow)" stroke-width="1.3"/></svg>background</span>
+      <span><svg width="22" height="6"><path d="M0 3H22" stroke="var(--muted)" stroke-width="1.3"/></svg>builds on</span>
+      <span><svg width="22" height="6"><path d="M0 3H22" stroke="var(--improve)" stroke-width="1.6"/></svg>improves</span>
+      <span><svg width="22" height="6"><path d="M0 3H22" stroke="var(--trade)" stroke-width="1.4" stroke-dasharray="3 3"/></svg>tradeoff</span>
+      <span><svg width="22" height="6"><path d="M0 3H22" stroke="var(--muted)" stroke-opacity=".5" stroke-width=".9"/></svg>引用</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="chart" id="chart">
+      <div class="lanes" id="lanes"></div>
+      <div class="scroll" id="scroll"><svg id="svg" role="img" aria-label="論文依主題與年份排列的時間軸"></svg></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside id="detail" aria-live="polite"></aside>
+  </div>
+
+  <section class="chains">
+    <h2>演進鏈</h2>
+    <p>由人工標的 relations 連起來的論文群（≥ 3 篇），依年份排序，可直接當論文 Related Work 一節的骨架。</p>
+    <div class="cgrid" id="chains"></div>
+  </section>
+
+  <p class="foot">資料：<code>papers/triage/triage.tsv</code>、<code>core_tags.tsv</code> 與各篇 <code>meta.yaml</code>。重產：<code>python papers/tools/evo_graph.py build</code>。</p>
+</div>
+
+<script>
+const D = /*__EVO_DATA__*/;
+const $ = s => document.querySelector(s);
+const SVGNS = 'http://www.w3.org/2000/svg';
+if (D.project) { document.title = D.project + ' 文獻演進圖'; $('#ptitle').textContent = D.project + ' 文獻演進圖'; }
+const byId = new Map(D.nodes.map(n => [n.id, n]));
+const out = new Map(), inc = new Map();
+D.nodes.forEach(n => { out.set(n.id, []); inc.set(n.id, []) });
+D.edges.forEach(e => { if (byId.has(e.s) && byId.has(e.t)) { out.get(e.s).push(e); inc.get(e.t).push(e) } });
+const cur = e => e.type !== 'cites';
+const hasRel = id => out.get(id).length + inc.get(id).length > 0;
+const nCur = D.edges.filter(cur).length, nCite = D.edges.length - nCur;
+const themeName = Object.fromEntries(D.themes.map(t => [t.key, t.name]));
+
+const st = { q: '', tier: 'all', score: 0, sym: '', prob: '', blk: '', onlyRel: false, cites: true, sel: null };
+const years = D.nodes.map(n => n.year).filter(Boolean);
+const Y0 = 2005, Y1 = Math.max(2025, ...(years.length ? years : [2025]));
+const cols = ['≤' + (Y0 - 1)].concat(Array.from({ length: Y1 - Y0 + 1 }, (_, i) => String(Y0 + i)));
+const colOf = y => (!y || y < Y0) ? 0 : y - Y0 + 1;
+const COLW = 46, PER = 3, STEP = 12, R = 4.6, TOP = 26, PADL = 6;
+
+function passHide(n) {
+  if (st.tier === 'core' && n.tier !== 'core') return false;
+  if (st.score && n.score < st.score) return false;
+  if (st.onlyRel && !hasRel(n.id)) return false;
+  return true;
+}
+function passMark(n) {
+  if (st.sym && !n.symptoms.includes(st.sym)) return false;
+  if (st.prob && !(n.problems || []).includes(st.prob)) return false;
+  if (st.blk && !n.blocks.includes(st.blk)) return false;
+  if (st.q) {
+    const q = st.q.toLowerCase();
+    const hay = (n.id + ' ' + n.title + ' ' + n.short + ' ' + n.author + ' ' + n.venue).toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+function lineage(id) {
+  const anc = new Set(), des = new Set(), side = new Set();
+  const walk = (start, map, key, acc) => {
+    const stack = [start];
+    while (stack.length) {
+      const x = stack.pop();
+      for (const e of map.get(x)) {
+        if (!cur(e) || e.type === 'tradeoff') { if (x === id) side.add(e[key]); continue }
+        if (!acc.has(e[key])) { acc.add(e[key]); stack.push(e[key]) }
+      }
+    }
+  };
+  walk(id, out, 't', anc); walk(id, inc, 's', des);
+  return { anc, des, side };
+}
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) }
+
+let pos = new Map();
+function render() {
+  const svg = $('#svg'); svg.textContent = '';
+  const lanesEl = $('#lanes'); lanesEl.textContent = '';
+  const shown = D.nodes.filter(passHide);
+  const W = PADL * 2 + cols.length * COLW;
+  const cell = new Map();
+  shown.forEach(n => {
+    const k = n.theme + '|' + colOf(n.year);
+    if (!cell.has(k)) cell.set(k, []);
+    cell.get(k).push(n);
+  });
+  cell.forEach(a => a.sort((x, y) => (y.tier === 'core') - (x.tier === 'core') || y.score - x.score || x.id.localeCompare(y.id, 'en', { numeric: true })));
+  pos = new Map();
+  let y = TOP;
+  const bands = [];
+  D.themes.forEach((t, ti) => {
+    let rows = 1, cnt = 0;
+    cols.forEach((_, ci) => { const a = cell.get(t.key + '|' + ci) || []; cnt += a.length; rows = Math.max(rows, Math.ceil(a.length / PER)) });
+    const h = Math.max(54, rows * STEP + 16);
+    bands.push({ t, y, h, cnt, ti });
+    cols.forEach((_, ci) => {
+      (cell.get(t.key + '|' + ci) || []).forEach((n, i) => {
+        pos.set(n.id, { x: PADL + ci * COLW + 7 + (i % PER) * STEP + STEP / 2, y: y + 8 + Math.floor(i / PER) * STEP + STEP / 2 });
+      });
+    });
+    y += h;
+  });
+  const H = y + 6;
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  bands.forEach(b => {
+    if (b.ti % 2 === 0) el('rect', { x: 0, y: b.y, width: W, height: b.h, fill: 'var(--band)' }, svg);
+    const d = document.createElement('div');
+    d.style.top = b.y + 'px'; d.style.height = b.h + 'px';
+    d.innerHTML = `${esc(b.t.name)}<small>${b.cnt} 篇</small>`;
+    if (b.ti % 2 === 0) d.style.background = 'var(--band)';
+    lanesEl.appendChild(d);
+  });
+  lanesEl.style.height = H + 'px';
+  cols.forEach((c, ci) => {
+    const x = PADL + ci * COLW;
+    el('line', { x1: x, x2: x, y1: TOP - 4, y2: H, stroke: 'var(--grid)', 'stroke-width': (ci === 1 || (ci > 1 && (+c) % 5 === 0)) ? 1.2 : .6 }, svg);
+    const tx = el('text', { x: x + COLW / 2, y: 16, 'text-anchor': 'middle' }, svg);
+    tx.textContent = ci === 0 ? c : ((+c) % 5 === 0 || ci === cols.length - 1 ? c : "'" + c.slice(2));
+    if (ci === 0 || (+c) % 5 === 0) tx.style.fill = 'var(--ink)';
+  });
+  const L = st.sel ? lineage(st.sel) : null;
+  const inL = id => !L || id === st.sel || L.anc.has(id) || L.des.has(id) || L.side.has(id);
+  const gE = el('g', {}, svg);
+  [...D.edges].sort((x, y) => cur(x) - cur(y)).forEach(e => {
+    if (!cur(e) && !st.cites) return;
+    const a = pos.get(e.t), b = pos.get(e.s);
+    if (!a || !b) return;
+    const dx = Math.max(18, Math.abs(b.x - a.x) / 2);
+    const d = `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`;
+    const hot = L && ((e.type === 'tradeoff' || !cur(e)) ? (e.s === st.sel || e.t === st.sel) : (inL(e.s) && inL(e.t)));
+    el('path', { d, class: 'edge ' + e.type + (e.cited === 'n' ? ' nocite' : '') + (hot ? ' hot' : '') + (L && !hot ? ' dim' : '') }, gE);
+  });
+  const gN = el('g', {}, svg);
+  shown.forEach(n => {
+    const p = pos.get(n.id);
+    const g = el('g', { class: 'node', tabindex: 0, role: 'button' }, gN);
+    const mark = passMark(n);
+    const dim = (L && !inL(n.id)) || ((st.q || st.sym || st.prob || st.blk) && !mark);
+    if (dim) g.classList.add('dim');
+    let attrs = { cx: p.x, cy: p.y, r: R };
+    if (n.tier !== 'core') Object.assign(attrs, { r: R - .6, fill: 'var(--surface)', stroke: 'var(--hollow)', 'stroke-width': 1.3 });
+    else if (n.score >= 3) Object.assign(attrs, { fill: 'var(--accent)' });
+    else if (n.score === 2) Object.assign(attrs, { fill: 'var(--accent)', 'fill-opacity': .55 });
+    else Object.assign(attrs, { fill: 'var(--accent)', 'fill-opacity': .22, stroke: 'var(--accent)', 'stroke-opacity': .5 });
+    el('circle', attrs, g);
+    if (n.id === st.sel) el('circle', { cx: p.x, cy: p.y, r: R + 3.2, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6 }, g);
+    g.addEventListener('click', () => select(n.id));
+    g.addEventListener('mouseenter', () => tip(n, p));
+    g.addEventListener('mouseleave', () => { $('#tip').hidden = true });
+  });
+  const yrStr = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '—';
+  $('#stats').innerHTML = `<span><b>${shown.length}</b>顯示中</span><span><b>${nCur}</b>條人工關係</span><span><b>${nCite}</b>條全文引用</span><span><b>${yrStr}</b>年份</span>`;
+}
+function tip(n, p) {
+  const t = $('#tip'), sc = $('#scroll');
+  t.innerHTML = `<b>${esc(n.id)}</b> · ${n.year || '?'} · ${esc(n.author)}<br>${esc(n.short)}`;
+  t.hidden = false;
+  t.style.left = Math.min(118 + p.x - sc.scrollLeft + 12, $('#chart').clientWidth - 290) + 'px';
+  t.style.top = (p.y + 10) + 'px';
+}
+const REL_LABEL = { builds_on: '建立在', improves: '改善', tradeoff: '取捨比較', cites: '引用' };
+const REL_LABEL_IN = { builds_on: '被延伸', improves: '被改善', tradeoff: '取捨比較', cites: '被引用' };
+function relItem(e, otherId, label) {
+  const o = byId.get(otherId);
+  return `<li><button type="button" data-go="${esc(otherId)}"><span class="k">${label}</span> <b class="t">${esc(otherId)}</b> ${o.year || ''} ${esc(o.author)}：${esc(o.short)}${e.ev ? ` <span class="ev">[${esc(e.ev)}]</span>` : ''}</button></li>`;
+}
+function chainText(id) {
+  const L = lineage(id);
+  const ids = [id, ...L.anc, ...L.des].map(i => byId.get(i)).sort((a, b) => (a.year || 0) - (b.year || 0) || a.id.localeCompare(b.id));
+  return ids.map(n => `${n.year || '?'}  ${n.id}  ${n.author}${n.venue ? ', ' + n.venue : ''} — ${n.short}`).join('\n');
+}
+function hop2(id) {
+  const ok = e => st.cites || cur(e);
+  const lab = (e, dirOut) => (dirOut ? REL_LABEL : REL_LABEL_IN)[e.type] || e.type;
+  const first = new Set([id]);
+  out.get(id).filter(ok).forEach(e => first.add(e.t)); inc.get(id).filter(ok).forEach(e => first.add(e.s));
+  const res = [], seen = new Set(first);
+  for (const u of first) {
+    if (u === id) continue;
+    for (const e of out.get(u).filter(ok)) if (!seen.has(e.t)) { seen.add(e.t); res.push([e.t, u, lab(e, true), cur(e)]) }
+    for (const e of inc.get(u).filter(ok)) if (!seen.has(e.s)) { seen.add(e.s); res.push([e.s, u, lab(e, false), cur(e)]) }
+  }
+  return res.sort((a, b) => b[3] - a[3] || (byId.get(a[0]).year || 0) - (byId.get(b[0]).year || 0));
+}
+function detail() {
+  const box = $('#detail');
+  const n = byId.get(st.sel);
+  if (!n) { box.innerHTML = '<p class="meta">點時間軸上任一篇，看它的用途、關鍵數字與前後脈絡。</p>'; return }
+  const doi = n.doi ? String(n.doi).replace(/\.$/, '') : '';
+  const L = lineage(n.id);
+  let h = `<div class="idrow"><span class="badge">${esc(n.id)}</span><span class="pill">${n.tier}${n.tier === 'core' ? ' · ' + n.score + ' 分' : ''}</span><span class="pill">${esc(themeName[n.theme] || n.theme)}</span></div>
+    <h2>${esc(n.title)}</h2>
+    <div class="meta">${esc(n.author)}${n.venue ? ' · ' + esc(n.venue) : ''} · ${n.year || '?'}${n.proc ? ' · ' + esc(n.proc) : ''}${doi ? ` · <a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">DOI</a>` : ''}</div>`;
+  if (n.use) h += `<div class="sec"><h3>對本研究的用途</h3><p>${esc(n.use)}</p></div>`;
+  if (n.reason && n.reason !== n.use) h += `<div class="sec"><h3>分級理由</h3><p>${esc(n.reason)}</p></div>`;
+  if (n.symptoms.length) h += `<div class="sec"><h3>機制／症狀標籤</h3><div class="chips">${n.symptoms.map(s => `<button type="button" class="chip" data-sym="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
+  if ((n.problems || []).length) h += `<div class="sec"><h3>對應問題</h3><ul class="rel">${n.problems.map(x => `<li><button type="button" class="link" data-prob="${esc(x)}"><b>${esc(x)}</b> ${esc((D.problems || {})[x] || '')}</button></li>`).join('')}</ul></div>`;
+  if (n.blocks.length) h += `<div class="sec"><h3>子題</h3><div class="chips">${n.blocks.map(b => `<button type="button" class="chip" data-blk="${esc(b)}">${esc(b)}</button>`).join('')}</div></div>`;
+  if (n.kn.length) h += `<div class="sec"><h3>關鍵數字</h3><ul class="kn">${n.kn.map(k => `<li><span class="v">${esc(k.v)}</span> <span class="loc">[${esc(k.loc)}]</span><details><summary>原句</summary><q>${esc(k.q)}</q></details></li>`).join('')}</ul></div>`;
+  const ord = (a, b) => cur(b) - cur(a);
+  const o = [...out.get(n.id)].sort(ord), i = [...inc.get(n.id)].sort(ord);
+  if (o.length) h += `<div class="sec"><h3>與前人的關係</h3><ul class="rel">${o.map(e => relItem(e, e.t, REL_LABEL[e.type])).join('')}</ul></div>`;
+  if (i.length) h += `<div class="sec"><h3>後來的工作</h3><ul class="rel">${i.map(e => relItem(e, e.s, REL_LABEL_IN[e.type])).join('')}</ul></div>`;
+  if (L.anc.size + L.des.size) h += `<div class="sec"><h3>完整演進鏈（${L.anc.size + L.des.size + 1} 篇）</h3><div class="chain" id="chaintxt">${esc(chainText(n.id))}</div></div>`;
+  const H2 = hop2(n.id);
+  if (H2.length) h += `<div class="sec"><h3>2 層上下游（${H2.length} 篇）</h3><ul class="rel">${H2.slice(0, 30).map(([v, via, lab]) => { const m = byId.get(v); return `<li><button type="button" class="link" data-go="${esc(v)}">${esc(lab)} <b>${esc(v)}</b>（${m.year || '?'}）${esc(m.short)}</button> <span class="ev">經 ${esc(via)}</span></li>` }).join('')}</ul></div>`;
+  h += `<div class="sec"><h3>庫內位置</h3><div class="path">${esc(n.path)}</div></div>`;
+  box.innerHTML = h;
+  box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => select(b.dataset.go, true)));
+  box.querySelectorAll('[data-sym]').forEach(b => b.addEventListener('click', () => { st.sym = b.dataset.sym; $('#sym').value = st.sym; st.sel = null; update() }));
+  box.querySelectorAll('[data-prob]').forEach(b => b.addEventListener('click', () => { st.prob = b.dataset.prob; $('#prob').value = st.prob; st.sel = null; update() }));
+  box.querySelectorAll('[data-blk]').forEach(b => b.addEventListener('click', () => { st.blk = b.dataset.blk; $('#blk').value = st.blk; st.sel = null; update() }));
+}
+function chains() {
+  const seen = new Set(), comps = [];
+  D.nodes.forEach(n => {
+    if (seen.has(n.id) || !out.get(n.id).concat(inc.get(n.id)).some(cur)) return;
+    const c = [], stack = [n.id]; seen.add(n.id);
+    while (stack.length) {
+      const x = stack.pop(); c.push(x);
+      [...out.get(x).filter(cur).map(e => e.t), ...inc.get(x).filter(cur).map(e => e.s)].forEach(y => { if (!seen.has(y)) { seen.add(y); stack.push(y) } });
+    }
+    if (c.length >= 3) comps.push(c.map(i => byId.get(i)).sort((a, b) => (a.year || 0) - (b.year || 0)));
+  });
+  comps.sort((a, b) => b.length - a.length);
+  const box = $('#chains');
+  box.innerHTML = comps.map(c => {
+    const th = {}; c.forEach(n => th[n.theme] = (th[n.theme] || 0) + 1);
+    const main = Object.entries(th).sort((a, b) => b[1] - a[1])[0][0];
+    const ys = c.map(n => n.year).filter(Boolean);
+    return `<div class="card"><h3>${esc(themeName[main] || main)}<span>${ys.length ? Math.min(...ys) + '–' + Math.max(...ys) : ''} · ${c.length} 篇</span></h3><ol>` +
+      c.map(n => `<li data-id="${esc(n.id)}"><button type="button" data-go="${esc(n.id)}"><span class="y">${n.year || '?'}</span><span class="i">${esc(n.id)}</span><span class="s">${esc(n.author)}：${esc(n.short)}</span></button></li>`).join('') +
+      `</ol></div>`;
+  }).join('');
+  box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => select(b.dataset.go, true)));
+}
+function markChains() { document.querySelectorAll('#chains li').forEach(li => li.classList.toggle('sel', li.dataset.id === st.sel)) }
+function select(id, scroll) {
+  const n = byId.get(id); if (!n) return;
+  if (!passHide(n)) { st.tier = 'all'; st.score = 0; st.onlyRel = false; syncControls() }
+  st.sel = id; update();
+  if (scroll) { const p = pos.get(id), sc = $('#scroll'); if (p) sc.scrollLeft = Math.max(0, p.x - sc.clientWidth / 2) }
+}
+function update() { render(); detail(); markChains() }
+function syncControls() {
+  document.querySelectorAll('#tier button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.tier));
+  document.querySelectorAll('#score button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === st.score));
+  $('#onlyrel').checked = st.onlyRel;
+}
+const probCount = {}, blkCount = {}, symCount = {};
+D.nodes.forEach(n => {
+  (n.problems || []).forEach(s => probCount[s] = (probCount[s] || 0) + 1);
+  n.blocks.forEach(s => blkCount[s] = (blkCount[s] || 0) + 1);
+  n.symptoms.forEach(s => symCount[s] = (symCount[s] || 0) + 1);
+});
+Object.keys(probCount).sort().forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = `${s}（${probCount[s]}）`; $('#prob').appendChild(o) });
+Object.entries(blkCount).sort((a, b) => b[1] - a[1]).forEach(([s, c]) => { const o = document.createElement('option'); o.value = s; o.textContent = `${s}（${c}）`; $('#blk').appendChild(o) });
+Object.entries(symCount).sort((a, b) => b[1] - a[1]).forEach(([s, c]) => { const o = document.createElement('option'); o.value = s; o.textContent = `${s}（${c}）`; $('#sym').appendChild(o) });
+$('#q').addEventListener('input', e => { st.q = e.target.value.trim(); st.sel = null; update() });
+$('#sym').addEventListener('change', e => { st.sym = e.target.value; st.sel = null; update() });
+$('#prob').addEventListener('change', e => { st.prob = e.target.value; st.sel = null; update() });
+$('#blk').addEventListener('change', e => { st.blk = e.target.value; st.sel = null; update() });
+$('#onlyrel').addEventListener('change', e => { st.onlyRel = e.target.checked; update() });
+$('#showcites').addEventListener('change', e => { st.cites = e.target.checked; update() });
+document.querySelectorAll('#tier button').forEach(b => b.addEventListener('click', () => { st.tier = b.dataset.v; syncControls(); update() }));
+document.querySelectorAll('#score button').forEach(b => b.addEventListener('click', () => { st.score = +b.dataset.v; syncControls(); update() }));
+chains();
+st.sel = D.nodes[0]?.id || null;
+update();
+</script>
+</html>

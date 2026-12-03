@@ -1,0 +1,28 @@
+# 卡片建置 YAML 範本（由 papers/tools/cards_from_yaml.py 產生 summary.md／triage／core_tags／索引）
+# 用法：python papers/tools/cards_from_yaml.py papers/triage/cards_b1.yaml --ingest papers/triage/ingest_b1.tsv --source wanted_batch1
+
+- id: A01
+  # 關係網必填：builds_on:<id>[出處] / improves:<id>[出處] / tradeoff:<id>[出處]；庫內確實無相關篇則寫 none[理由]
+  relations: none[本領域開山基線文獻；庫內尚無更早期引用對象]
+  cat: 核心架構與基線
+  title_short: Attention Is All You Need
+  tier: core
+  blocks: architecture;algorithm
+  process_v: WMT14 EN-DE, 8x P100 GPU
+  reason: 提出純自注意力架構取代遞歸網路，是本研究架構比較基準
+  symptoms: scalability;latency-overhead
+  problems: SYS-P01
+  core_a: 3
+  core_a_reason: 定義了後續所有序列模型對標的標準 Transformer 計算複雜度與延遲基線
+  highlight: 完全移除 RNN 僅靠 self-attention，於 WMT14 英德翻譯達 28.4 BLEU 且訓練平行化大幅提升
+  use: |
+    對應 SYS-P01：§4 給出每層計算複雜度 O(n^2·d) 與循序操作數 O(1)，解釋了長序列記憶體與延遲隨序列長度平方成長的根本瓶頸。
+  infer: |
+    【推論】當輸入長度超過 4K 時，標準多頭注意力的 KV/Attention 矩陣成為記憶體瓶頸，需搭配稀疏或線性注意力變體做對照。
+  kn:
+    - v: "28.4 BLEU @ WMT 2014 English-to-German [Table 2]"
+      src: "Table 2"
+      q: "Our big model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task"
+    - v: "8 P100 GPUs 3.5 days @ big model training [§5.2]"
+      src: "§5.2"
+      q: "The big models were trained for 3.5 days on 8 P100 GPUs"
