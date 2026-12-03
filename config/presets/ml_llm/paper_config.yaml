@@ -1,0 +1,66 @@
+# ML / LLM Systems Preset — paper-library-kit
+project_name: "ML-LLM-Systems-Library"
+lang: "en"
+problems_file: "docs/research_problems.md"
+cards_dir: ""
+
+pdf_archive_dir_win: "C:\\Users\\YourName\\Desktop\\ml_papers_pdf"
+pdf_archive_dir_unix: "~/Desktop/ml_papers_pdf"
+
+topics:
+  - foundations
+  - alignment
+  - inference
+  - agents
+
+default_thesis_head: "`docs/research_problems.md` LLM Systems & Evaluation Comparison"
+
+themes:
+  - key: arch
+    name: "Architecture & Pretraining"
+    blocks: [architecture, attention, scaling-laws, survey]
+  - key: train
+    name: "Alignment & Fine-Tuning"
+    blocks: [alignment, rlhf, lora, synthetic-data]
+  - key: infer
+    name: "Inference, KV Cache & Quantization"
+    blocks: [inference, quantization, speculative, memory]
+  - key: eval
+    name: "Agents, RAG & Verification"
+    blocks: [agents, rag, tool-use, evaluation]
+
+folder_theme:
+  foundations: arch
+  alignment: train
+  inference: infer
+  agents: eval
+
+vocab:
+  - kv-cache-bloat
+  - hallucination-rate
+  - long-context-degradation
+  - quantization-drop
+  - reward-hacking
+  - tool-use-failure
+  - speculative-decoding
+  - latency-overhead
+  - throughput-bottleneck
+  - retrieval-noise
+  - catastrophic-forgetting
+  - ablation-study
+
+aliases:
+  kv: kv-cache-bloat
+  hallucination: hallucination-rate
+  needle: long-context-degradation
+  quant: quantization-drop
+  ttft: latency-overhead
+  tps: throughput-bottleneck
+  rag: retrieval-noise
+  forgetting: catastrophic-forgetting
+
+retag_keywords:
+  kv-cache-bloat: "kv[- ]cache|pagedattention|key[- ]value cache"
+  hallucination-rate: "hallucinat|factuality|grounded|citation error"
+  quantization-drop: "int4|fp8|awq|gptq|perplexity degradation"
+  speculative-decoding: "speculative|draft model|medusa|eagle"

@@ -1,0 +1,63 @@
+# Bioinformatics / Computational Biology Preset — paper-library-kit
+project_name: "Bioinformatics-Paper-Library"
+lang: "en"
+problems_file: "docs/research_problems.md"
+cards_dir: ""
+
+pdf_archive_dir_win: "C:\\Users\\YourName\\Desktop\\bio_papers_pdf"
+pdf_archive_dir_unix: "~/Desktop/bio_papers_pdf"
+
+topics:
+  - genomics
+  - single_cell
+  - structural_bio
+  - clinical_omics
+
+default_thesis_head: "`docs/research_problems.md` Computational Biology Comparison"
+
+themes:
+  - key: seq
+    name: "Sequence Alignment & Genomics"
+    blocks: [genomics, variant-calling, assembly, survey]
+  - key: sc
+    name: "Single-Cell & Spatial Transcriptomics"
+    blocks: [single-cell, spatial, integration, trajectory]
+  - key: struct
+    name: "Protein Structure & Molecular Docking"
+    blocks: [structure, folding, docking, diffusion]
+  - key: bench
+    name: "Cohort Validation & Benchmarking"
+    blocks: [benchmark, clinical, calibration, ablation]
+
+folder_theme:
+  genomics: seq
+  single_cell: sc
+  structural_bio: struct
+  clinical_omics: bench
+
+vocab:
+  - batch-effect-confounding
+  - dropout-sparsity
+  - msa-depth-sensitivity
+  - variant-calling-bias
+  - cell-type-imbalance
+  - docking-scoring-drift
+  - cross-cohort-generalization
+  - false-discovery-rate
+  - compute-scalability
+  - wet-lab-validation
+  - ablation-study
+
+aliases:
+  batch: batch-effect-confounding
+  dropout: dropout-sparsity
+  fdr: false-discovery-rate
+  msa: msa-depth-sensitivity
+  docking: docking-scoring-drift
+  cohort: cross-cohort-generalization
+
+retag_keywords:
+  batch-effect-confounding: "batch effect|donor confounding|harmonization"
+  dropout-sparsity: "zero[- ]inflated|dropout rate|sparsity"
+  false-discovery-rate: "benjamini|fdr|false discovery|p[- ]value calibration"
+  msa-depth-sensitivity: "multiple sequence alignment|msa|orphan protein"

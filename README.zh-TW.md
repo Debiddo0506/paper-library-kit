@@ -32,7 +32,7 @@ plk demo                    # 自動建立範例知識庫＋互動演化圖（�
 ### 方式 B：從 PyPI 安裝建立自己的論文庫
 ```bash
 pip install "paper-library-kit[all]"   # 或只裝核心 CLI：pip install paper-library-kit
-plk init ./my-research --agents all    # 一併寫入 Cursor / Windsurf / Codex AGENTS.md 規則檔
+plk init ./my-research --preset analog_power --agents all  # 支援 ml_llm / analog_power / bioinfo 與 Cursor/Windsurf/Codex
 cd my-research
 plk import-bib refs.bib                # 匯入現有 Zotero / Overleaf .bib 書目
 plk ingest --arxiv 2310.06770          # 或直接抓 arXiv PDF 與書目（支援 --lang en 切換全英文輸出）
@@ -54,7 +54,7 @@ uvx --from "paper-library-kit[mcp]" plk mcp --project-dir /absolute/path/to/my-r
 |---|---|---|
 | **1. Survey 與找缺口** | `plk lit`、`plk verify`、`plk chain`、`plk gap`、`plk import-bib` | [`prompts/02_PROMPT_SURVEY_AND_GAP.md`](prompts/02_PROMPT_SURVEY_AND_GAP.md) |
 | **2. PDF 轉 AI 易讀版** | `plk ingest`、`plk ocr`、`plk audit-pdfs` | [`prompts/03_PROMPT_TRIAGE_AND_CONVERT.md`](prompts/03_PROMPT_TRIAGE_AND_CONVERT.md) |
-| **3. 分級建卡防幻覺** | `plk cards`、`plk check`、`plk meta-health`、`plk triage-apply` | [`prompts/04_PROMPT_CARDS_AND_TAGS.md`](prompts/04_PROMPT_CARDS_AND_TAGS.md)<br>＋[`prompts/adapters/`](prompts/adapters/) |
+| **3. 分級建卡防幻覺** | `plk quote-find`、`plk cards`、`plk check`、`plk meta-health` | [`prompts/04_PROMPT_CARDS_AND_TAGS.md`](prompts/04_PROMPT_CARDS_AND_TAGS.md)<br>＋[`prompts/adapters/`](prompts/adapters/)＋[`config/presets/`](config/presets/) |
 | **4. 關係網、演進圖與匯出** | `plk backfill`、`plk cites`、`plk graph`、`plk export-obsidian` | [`prompts/05_PROMPT_RELATION_NETWORK.md`](prompts/05_PROMPT_RELATION_NETWORK.md) |
 | **5. 檢索與主動提醒** | `plk search`（含 BM25 `--fulltext`）、`plk show`、`plk neighbors`、`plk path`、`plk mcp` | [`prompts/01_CLAUDE_SYSTEM_PROMPT.md`](prompts/01_CLAUDE_SYSTEM_PROMPT.md) |
 

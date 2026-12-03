@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-12-03
+### Added
+- **Bilingual Interactive Evolution Graph (`evo_graph_template.html`)**: Automatic language detection (`?lang=en|zh`, `localStorage`, browser `navigator.language`) plus a top-right `[EN | 繁中]` toggle button translating lanes, filters, relation labels, stats, and evolution chains live (closes [#12](https://github.com/Debiddo0506/paper-library-kit/issues/12)).
+- **Obsidian Vault Exporter (`plk export-obsidian`)**: Exports `Papers/<ID>.md` cards with YAML frontmatter, `[[wikilinks]]` for `builds_on` / `improves` / `tradeoff` / citation edges, `Problems/<PROB>.md` hub notes, and `00_Library_Index.md` MOC (closes [#9](https://github.com/Debiddo0506/paper-library-kit/issues/9)).
+- **Cursor / Windsurf / Codex Rule Adapters (`plk agents`, `plk init --agents`)**: Ready-to-use templates in `prompts/adapters/` (`.cursorrules`, `.cursor/rules/paper-library.mdc`, `.windsurfrules`, `.windsurf/rules/paper-library.md`, `AGENTS.md`) mirroring `00_AGENT_LITERATURE_RULES.md` and `paper_hint.py` (closes [#10](https://github.com/Debiddo0506/paper-library-kit/issues/10)).
+- **Zero-Dependency Okapi BM25 Fulltext Ranking**: `plk search --fulltext` ranks matches by pure-Python Okapi BM25 (`k1=1.5, b=0.75`) with cross-corpus IDF and length normalization across English & CJK tokens (closes [#5](https://github.com/Debiddo0506/paper-library-kit/issues/5)).
+- **Auto-Quote Locator (`plk quote-find <ID> "phrase"`)**: Returns exact line numbers, nearest `=== p.N ===` page marker, and normalized verbatim `«...»` quotes (<= 25 words) ready for `core_tags.tsv` (closes [#7](https://github.com/Debiddo0506/paper-library-kit/issues/7)).
+- **Domain Presets (`config/presets/`, `plk init --preset`)**: Built-in `ml_llm`, `analog_power`, and `bioinfo` domain presets with tuned topics, swimlane themes, controlled vocabulary, aliases, and starter problem definitions (closes [#13](https://github.com/Debiddo0506/paper-library-kit/issues/13), [#14](https://github.com/Debiddo0506/paper-library-kit/issues/14), [#15](https://github.com/Debiddo0506/paper-library-kit/issues/15)).
+
 ## [0.2.0] - 2026-12-03
 ### Added
 - **Zero-setup demo (`plk demo` & `plk mcp --demo`)**: Bundles the 15-paper AI-Agent/RAG sample library so users can test CLI search/graph queries or launch an MCP stdio server immediately without preparing local PDFs (`uvx --from "paper-library-kit[mcp]" plk mcp --demo`).

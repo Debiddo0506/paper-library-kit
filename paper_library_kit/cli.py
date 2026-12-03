@@ -29,6 +29,7 @@ SUBCOMMANDS = {
     "cites": ("papers/tools/cite_audit.py", []),
     "graph": ("papers/tools/evo_graph.py", []),
     "export-obsidian": ("papers/tools/export_obsidian.py", []),
+    "quote-find": ("papers/tools/quote_find.py", []),
     "import-bib": ("papers/tools/import_bib.py", []),
     "search": ("papers/tools/find_paper.py", ["search"]),
     "show": ("papers/tools/find_paper.py", ["show"]),
@@ -42,11 +43,12 @@ Git-native, anti-hallucination literature knowledge graph & AI-readable library 
 
 Usage:
   plk [--lang en|zh-TW] <command> ...
-  plk init [TARGET_DIR] [--agents TARGETS]  Scaffold paper-library-kit into a project
-  plk agents [all|cursor|windsurf|codex]    Install Cursor, Windsurf, or Codex AGENTS.md rules
-  plk demo [--dir DIR] [--mcp]              Launch a 15-paper real AI-Agent/RAG demo (no PDFs needed)
+  plk init [TARGET_DIR] [--preset NAME] [--agents TARGETS]  Scaffold a project (presets: ml_llm, analog_power, bioinfo)
+  plk agents [all|cursor|windsurf|codex]                    Install Cursor, Windsurf, or Codex AGENTS.md rules
+  plk demo [--dir DIR] [--mcp]                              Launch a 15-paper real AI-Agent/RAG demo (no PDFs needed)
   plk search <terms...>         Search papers by problem ID, controlled vocab, alias, or --fulltext (BM25)
   plk show <ID>                 Show full card, numbers, and evolution links for one paper
+  plk quote-find <ID> "phrase"  Locate verbatim «...» quote, page marker, and line numbers for core_tags.tsv
   plk neighbors <ID>            Traverse citation & semantic relation graph (--depth N)
   plk path <ID_A> <ID_B>        Find shortest evolution path between two papers
   plk vocab                     List controlled vocabulary usage counts
@@ -216,20 +218,47 @@ def cmd_agents(args: list[str]) -> int:
 def cmd_init(args: list[str]) -> int:
     import argparse
 
+    src = _bundle_root()
+    presets_root = src / "config" / "presets"
+    avail_presets = sorted(p.name for p in presets_root.iterdir() if p.is_dir()) if presets_root.is_dir() else []
+
     ap = argparse.ArgumentParser(prog="plk init", description="Scaffold paper-library-kit into a project directory.")
     ap.add_argument("target_dir", nargs="?", default=".", help="Target directory (default: current directory)")
     ap.add_argument("--agents", default="", help="Also install rule adapters (e.g. all, cursor,windsurf,codex)")
+    ap.add_argument("--preset", default="", help=f"Apply domain preset config ({', '.join(avail_presets) or 'none'})")
+    ap.add_argument("--list-presets", action="store_true", help="List available domain presets and exit")
     parsed = ap.parse_args(args)
+
+    if parsed.list_presets:
+        print("Available presets:", ", ".join(avail_presets) if avail_presets else "(none)")
+        return 0
+
+    preset_dir: Path | None = None
+    if parsed.preset:
+        preset_dir = presets_root / parsed.preset
+        if not preset_dir.is_dir():
+            print(
+                f"Error: Unknown preset '{parsed.preset}'. Available: {', '.join(avail_presets)}",
+                file=sys.stderr,
+            )
+            return 2
 
     target = Path(parsed.target_dir).resolve()
     target.mkdir(parents=True, exist_ok=True)
-    src = _bundle_root()
     items = ["config", "docs", "papers", "prompts", ".claude", "init_library.py", ".gitignore"]
     total = 0
     for name in items:
         s = src / name
         if s.exists():
             total += _copy_if_missing(s, target / name)
+    if preset_dir is not None:
+        cfg_src = preset_dir / "paper_config.yaml"
+        prob_src = preset_dir / "research_problems.md"
+        if cfg_src.is_file():
+            shutil.copy2(cfg_src, target / "config" / "paper_config.yaml")
+        if prob_src.is_file():
+            shutil.copy2(prob_src, target / "docs" / "research_problems.md")
+        print(f"Applied domain preset '{parsed.preset}'")
     if parsed.agents:
         try:
             total += _install_agent_adapters(target, [parsed.agents], force=False)

@@ -1,0 +1,65 @@
+# Analog / Power Electronics IC Design Preset — paper-library-kit
+project_name: "Analog-Power-IC-Library"
+lang: "en"
+problems_file: "docs/research_problems.md"
+cards_dir: ""
+
+pdf_archive_dir_win: "C:\\Users\\YourName\\Desktop\\ic_papers_pdf"
+pdf_archive_dir_unix: "~/Desktop/ic_papers_pdf"
+
+topics:
+  - topologies
+  - control_loops
+  - gate_drivers
+  - layout_emi
+
+default_thesis_head: "`docs/research_problems.md` Analog & Power IC Design Comparison"
+
+themes:
+  - key: topo
+    name: "Converter Topology & Modeling"
+    blocks: [topology, resonant, multilevel, survey]
+  - key: ctrl
+    name: "Control Loop & Compensation"
+    blocks: [control, pwm, cot, compensation, current-mode]
+  - key: drv
+    name: "Gate Driver, Dead-Time & ZVS"
+    blocks: [gate-driver, dead-time, zvs, gan, level-shifter]
+  - key: si_emi
+    name: "Parasitics, Reliability & EMI"
+    blocks: [emi, parasitics, thermal, reliability, measurement]
+
+folder_theme:
+  topologies: topo
+  control_loops: ctrl
+  gate_drivers: drv
+  layout_emi: si_emi
+
+vocab:
+  - shoot-through-loss
+  - reverse-recovery-ringing
+  - dvdt-false-turnon
+  - zero-voltage-switching
+  - light-load-efficiency
+  - subharmonic-oscillation
+  - load-transient-droop
+  - thermal-runaway
+  - common-mode-emi
+  - parasitic-inductance
+  - loop-stability-margin
+  - silicon-measurement
+
+aliases:
+  zvs: zero-voltage-switching
+  deadtime: shoot-through-loss
+  dvdt: dvdt-false-turnon
+  droop: load-transient-droop
+  emi: common-mode-emi
+  ringing: reverse-recovery-ringing
+  subharmonic: subharmonic-oscillation
+
+retag_keywords:
+  zero-voltage-switching: "zvs|zero[- ]voltage switch|soft[- ]switching"
+  dvdt-false-turnon: "dv/dt|miller plateau|false turn[- ]on|cmt[il]"
+  subharmonic-oscillation: "sub[- ]?harmonic|slope compensation|period[- ]doubling"
+  load-transient-droop: "load[- ]step|undershoot|overshoot|transient response"

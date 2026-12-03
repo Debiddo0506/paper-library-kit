@@ -108,6 +108,40 @@ class V03FeatureTests(unittest.TestCase):
         self.assertIn("plk --lang en search --text", agents_txt)
         self.assertIn("«", agents_txt)
 
+    def test_quote_find_helper(self):
+        demo_dir = self.tmp / "demo_qf"
+        subprocess.run(
+            [sys.executable, "-m", "paper_library_kit.cli", "demo", "--dir", str(demo_dir), "--no-graph"],
+            cwd=self.tmp, capture_output=True, text=True, check=True, env=self.env,
+        )
+        res = subprocess.run(
+            [sys.executable, "-m", "paper_library_kit.cli", "--lang", "en", "quote-find", "M03", "7B and 13B parameters", "--json"],
+            cwd=demo_dir, capture_output=True, text=True, check=True, env=self.env,
+        )
+        data = json.loads(res.stdout)
+        self.assertEqual(data["id"], "M03")
+        self.assertTrue(data["matches"])
+        m = data["matches"][0]
+        self.assertEqual(m["page"], 1)
+        self.assertIn("«", m["formatted"])
+        self.assertIn("7B and 13B parameters", m["quote"])
+
+    def test_domain_presets(self):
+        for preset, expected_topic, prob_prefix in (
+            ("ml_llm", "inference", "ML-P01"),
+            ("analog_power", "gate_drivers", "PWR-P01"),
+            ("bioinfo", "single_cell", "BIO-P01"),
+        ):
+            proj = self.tmp / f"proj_{preset}"
+            res = subprocess.run(
+                [sys.executable, "-m", "paper_library_kit.cli", "init", str(proj), "--preset", preset],
+                cwd=self.tmp, capture_output=True, text=True, check=True, env=self.env,
+            )
+            self.assertIn(f"Applied domain preset '{preset}'", res.stdout)
+            self.assertTrue((proj / "papers" / expected_topic / "ai_readable" / "00_CATALOG_INDEX.md").is_file())
+            prob_txt = (proj / "docs" / "research_problems.md").read_text(encoding="utf-8")
+            self.assertIn(prob_prefix, prob_txt)
+
 
 if __name__ == "__main__":
     unittest.main()
