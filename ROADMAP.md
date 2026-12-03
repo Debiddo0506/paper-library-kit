@@ -18,7 +18,7 @@ Contributions are very welcome! Below are concrete, self-contained tasks suited 
 - [ ] **Obsidian Vault exporter** (`summary.md` + `[[wikilinks]]` for `builds_on`/`improves`/`tradeoff`).
 - [ ] **Cursor `.cursorrules` / Windsurf / Codex `AGENTS.md` hook & rule adapters**.
 - [x] **MCP (Model Context Protocol) server wrapper** exposing `find_paper` (`search`, `show`, `neighbors`, `path`) as MCP tools ([#16](https://github.com/Debiddo0506/paper-library-kit/pull/16)).
-- [ ] **Static English UI toggle in `evo_graph_template.html`** (EN / 繁中 language switch in the top bar).
+- [x] **Static English UI toggle in `evo_graph_template.html`** (auto-detect + EN / 繁中 switch in the top bar; [#12](https://github.com/Debiddo0506/paper-library-kit/issues/12)).
 
 ## Domain Presets (`config/presets/`)
 - [ ] **ML / LLM Systems preset** (`paper_config.yaml` + `research_problems.md`)

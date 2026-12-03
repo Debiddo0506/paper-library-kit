@@ -24,6 +24,7 @@
 body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.55; margin: 0; padding: 20px 16px 40px }
 .wrap { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px }
 header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px }
+.hright { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 20px }
 h1 { font-family: var(--f-head); font-weight: 600; font-size: 22px; margin: 0 }
 .sub { color: var(--muted); margin: 2px 0 0; font-size: 13px }
 .stats { display: flex; gap: 18px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
@@ -104,66 +105,168 @@ aside h2 { font-family: var(--f-head); font-weight: 600; font-size: 15px; margin
   <header>
     <div>
       <h1 id="ptitle">研究文獻演進圖</h1>
-      <p class="sub">每一點是一篇文獻，依主題泳道與發表年份排列；彩色連線是人工標的「建立在…之上／改善／取捨」，淡灰線是查核後的庫內引用。</p>
+      <p class="sub" id="psub">每一點是一篇文獻，依主題泳道與發表年份排列；彩色連線是人工標的「建立在…之上／改善／取捨」，淡灰線是查核後的庫內引用。</p>
     </div>
-    <div class="stats" id="stats"></div>
+    <div class="hright">
+      <div class="stats" id="stats"></div>
+      <span class="seg" id="langsw" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="true">繁中</button>
+      </span>
+    </div>
   </header>
 
-  <div class="bar" role="group" aria-label="篩選">
-    <label for="q">搜尋 <input type="search" id="q" placeholder="編號、標題、作者、venue"></label>
-    <label>分級
+  <div class="bar" id="filterbar" role="group" aria-label="Filters">
+    <label for="q"><span id="lbl-q">搜尋</span> <input type="search" id="q" placeholder="編號、標題、作者、venue"></label>
+    <label><span id="lbl-tier">分級</span>
       <span class="seg" id="tier">
-        <button type="button" data-v="all" aria-pressed="true">全部</button>
-        <button type="button" data-v="core" aria-pressed="false">只看 core</button>
+        <button type="button" data-v="all" aria-pressed="true" id="btn-tier-all">全部</button>
+        <button type="button" data-v="core" aria-pressed="false" id="btn-tier-core">只看 core</button>
       </span>
     </label>
-    <label>核心分數
+    <label><span id="lbl-score">核心分數</span>
       <span class="seg" id="score">
-        <button type="button" data-v="0" aria-pressed="true">全部</button>
+        <button type="button" data-v="0" aria-pressed="true" id="btn-score-all">全部</button>
         <button type="button" data-v="2" aria-pressed="false">≥ 2</button>
         <button type="button" data-v="3" aria-pressed="false">3</button>
       </span>
     </label>
-    <label for="sym">標籤 <select id="sym"><option value="">（不限）</option></select></label>
-    <label for="prob">問題 <select id="prob"><option value="">（不限）</option></select></label>
-    <label for="blk">子題 <select id="blk"><option value="">（不限）</option></select></label>
-    <label for="onlyrel"><input type="checkbox" id="onlyrel"> 只看有連線的篇</label>
-    <label for="showcites"><input type="checkbox" id="showcites" checked> 顯示全文引用</label>
+    <label for="sym"><span id="lbl-sym">標籤</span> <select id="sym"><option value="">（不限）</option></select></label>
+    <label for="prob"><span id="lbl-prob">問題</span> <select id="prob"><option value="">（不限）</option></select></label>
+    <label for="blk"><span id="lbl-blk">子題</span> <select id="blk"><option value="">（不限）</option></select></label>
+    <label for="onlyrel"><input type="checkbox" id="onlyrel"> <span id="lbl-onlyrel">只看有連線的篇</span></label>
+    <label for="showcites"><input type="checkbox" id="showcites" checked> <span id="lbl-showcites">顯示全文引用</span></label>
     <div class="legend" aria-hidden="true">
-      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)"/></svg>core 3 分</span>
-      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)" fill-opacity=".55"/></svg>2 分</span>
-      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-opacity=".5"/></svg>1 分</span>
+      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)"/></svg><span id="leg-c3">core 3 分</span></span>
+      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)" fill-opacity=".55"/></svg><span id="leg-c2">2 分</span></span>
+      <span><svg width="10" height="10"><circle cx="5" cy="5" r="4.5" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-opacity=".5"/></svg><span id="leg-c1">1 分</span></span>
       <span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="var(--surface)" stroke="var(--hollow)" stroke-width="1.3"/></svg>background</span>
       <span><svg width="22" height="6"><path d="M0 3H22" stroke="var(--muted)" stroke-width="1.3"/></svg>builds on</span>
       <span><svg width="22" height="6"><path d="M0 3H22" stroke="var(--improve)" stroke-width="1.6"/></svg>improves</span>
       <span><svg width="22" height="6"><path d="M0 3H22" stroke="var(--trade)" stroke-width="1.4" stroke-dasharray="3 3"/></svg>tradeoff</span>
-      <span><svg width="22" height="6"><path d="M0 3H22" stroke="var(--muted)" stroke-opacity=".5" stroke-width=".9"/></svg>引用</span>
+      <span><svg width="22" height="6"><path d="M0 3H22" stroke="var(--muted)" stroke-opacity=".5" stroke-width=".9"/></svg><span id="leg-cites">引用</span></span>
     </div>
   </div>
 
   <div class="main">
     <div class="chart" id="chart">
       <div class="lanes" id="lanes"></div>
-      <div class="scroll" id="scroll"><svg id="svg" role="img" aria-label="論文依主題與年份排列的時間軸"></svg></div>
+      <div class="scroll" id="scroll"><svg id="svg" role="img" aria-label="Paper evolution timeline"></svg></div>
       <div class="tip" id="tip" hidden></div>
     </div>
     <aside id="detail" aria-live="polite"></aside>
   </div>
 
   <section class="chains">
-    <h2>演進鏈</h2>
-    <p>由人工標的 relations 連起來的論文群（≥ 3 篇），依年份排序，可直接當論文 Related Work 一節的骨架。</p>
+    <h2 id="chains-title">演進鏈</h2>
+    <p id="chains-desc">由人工標的 relations 連起來的論文群（≥ 3 篇），依年份排序，可直接當論文 Related Work 一節的骨架。</p>
     <div class="cgrid" id="chains"></div>
   </section>
 
-  <p class="foot">資料：<code>papers/triage/triage.tsv</code>、<code>core_tags.tsv</code> 與各篇 <code>meta.yaml</code>。重產：<code>python papers/tools/evo_graph.py build</code>。</p>
+  <p class="foot" id="pfoot">資料：<code>papers/triage/triage.tsv</code>、<code>core_tags.tsv</code> 與各篇 <code>meta.yaml</code>。重產：<code>python papers/tools/evo_graph.py build</code>。</p>
 </div>
 
 <script>
 const D = /*__EVO_DATA__*/;
 const $ = s => document.querySelector(s);
 const SVGNS = 'http://www.w3.org/2000/svg';
-if (D.project) { document.title = D.project + ' 文獻演進圖'; $('#ptitle').textContent = D.project + ' 文獻演進圖'; }
+const THEME_EN = { theory: 'Architecture & Theory', method: 'Algorithms & Modeling', impl: 'Systems & Evaluation' };
+const I18N = {
+  zh: {
+    titleSuffix: ' 文獻演進圖',
+    defaultTitle: '研究文獻演進圖',
+    sub: '每一點是一篇文獻，依主題泳道與發表年份排列；彩色連線是人工標的「建立在…之上／改善／取捨」，淡灰線是查核後的庫內引用。',
+    q: '搜尋',
+    qPh: '編號、標題、作者、venue',
+    tier: '分級',
+    all: '全部',
+    coreOnly: '只看 core',
+    score: '核心分數',
+    sym: '標籤',
+    prob: '問題',
+    blk: '子題',
+    optAll: '（不限）',
+    onlyRel: '只看有連線的篇',
+    showCites: '顯示全文引用',
+    legC3: 'core 3 分',
+    legC2: '2 分',
+    legC1: '1 分',
+    legCites: '引用',
+    chainsTitle: '演進鏈',
+    chainsDesc: '由人工標的 relations 連起來的論文群（≥ 3 篇），依年份排序，可直接當論文 Related Work 一節的骨架。',
+    footHtml: '資料：<code>papers/triage/triage.tsv</code>、<code>core_tags.tsv</code> 與各篇 <code>meta.yaml</code>。重產：<code>python papers/tools/evo_graph.py build</code>。',
+    emptyDetail: '點時間軸上任一篇，看它的用途、關鍵數字與前後脈絡。',
+    papersUnit: n => `${n} 篇`,
+    scoreUnit: s => ` · ${s} 分`,
+    stats: (shown, nCur, nCite, yrStr) => `<span><b>${shown}</b>顯示中</span><span><b>${nCur}</b>條人工關係</span><span><b>${nCite}</b>條全文引用</span><span><b>${yrStr}</b>年份</span>`,
+    relOut: { builds_on: '建立在', improves: '改善', tradeoff: '取捨比較', cites: '引用' },
+    relIn: { builds_on: '被延伸', improves: '被改善', tradeoff: '取捨比較', cites: '被引用' },
+    evText: ev => ev,
+    colon: '：',
+    parens: (s, c) => `${s}（${c}）`,
+    sec: {
+      use: '對本研究的用途', reason: '分級理由', sym: '機制／症狀標籤', prob: '對應問題', blk: '子題',
+      kn: '關鍵數字', raw: '原句', out: '與前人的關係', inc: '後來的工作',
+      chain: n => `完整演進鏈（${n} 篇）`, hop2: n => `2 層上下游（${n} 篇）`,
+      via: '經 ', path: '庫內位置'
+    }
+  },
+  en: {
+    titleSuffix: ' Literature Evolution Graph',
+    defaultTitle: 'Literature Evolution Graph',
+    sub: 'Each dot is a paper arranged by theme swimlane and publication year. Colored curves show curated builds-on / improves / tradeoff links; faint gray lines show verified in-library citations.',
+    q: 'Search',
+    qPh: 'ID, title, author, venue',
+    tier: 'Tier',
+    all: 'All',
+    coreOnly: 'Core only',
+    score: 'Score',
+    sym: 'Tags',
+    prob: 'Problem',
+    blk: 'Subtopic',
+    optAll: 'All',
+    onlyRel: 'Connected only',
+    showCites: 'Show citations',
+    legC3: 'core 3',
+    legC2: 'score 2',
+    legC1: 'score 1',
+    legCites: 'cites',
+    chainsTitle: 'Evolution Chains',
+    chainsDesc: 'Connected paper clusters (≥ 3 papers) formed by curated relations, ordered by year — ready to outline a Related Work section.',
+    footHtml: 'Data: <code>papers/triage/triage.tsv</code>, <code>core_tags.tsv</code>, and per-paper <code>meta.yaml</code>. Rebuild: <code>python papers/tools/evo_graph.py build</code>.',
+    emptyDetail: 'Click any paper on the timeline to inspect its role, key numbers, and lineage.',
+    papersUnit: n => `${n} ${n === 1 ? 'paper' : 'papers'}`,
+    scoreUnit: s => ` · score ${s}`,
+    stats: (shown, nCur, nCite, yrStr) => `<span><b>${shown}</b>shown</span><span><b>${nCur}</b>curated links</span><span><b>${nCite}</b>citations</span><span><b>${yrStr}</b>span</span>`,
+    relOut: { builds_on: 'builds on', improves: 'improves', tradeoff: 'tradeoff', cites: 'cites' },
+    relIn: { builds_on: 'extended by', improves: 'improved by', tradeoff: 'tradeoff', cites: 'cited by' },
+    evText: ev => ev === '全文' ? 'fulltext' : ev,
+    colon: ': ',
+    parens: (s, c) => `${s} (${c})`,
+    sec: {
+      use: 'Role in This Study', reason: 'Triage Rationale', sym: 'Mechanism / Symptom Tags', prob: 'Target Problems', blk: 'Subtopics',
+      kn: 'Key Numbers', raw: 'Source quote', out: 'Builds on / Prior Work', inc: 'Follow-up Work',
+      chain: n => `Full Lineage Chain (${n} papers)`, hop2: n => `2-Hop Neighborhood (${n} papers)`,
+      via: 'via ', path: 'Library Path'
+    }
+  }
+};
+let curLang = 'zh';
+const T = () => I18N[curLang];
+function detectLang() {
+  try {
+    const q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    if (q === 'en') return 'en';
+    if (q === 'zh' || q === 'zh-tw' || q === 'zh-hant') return 'zh';
+  } catch {}
+  try {
+    const saved = localStorage.getItem('plk_evo_lang');
+    if (saved === 'en' || saved === 'zh') return saved;
+  } catch {}
+  const nav = (navigator.language || navigator.userLanguage || '').toLowerCase();
+  return nav.startsWith('zh') ? 'zh' : 'en';
+}
+
 const byId = new Map(D.nodes.map(n => [n.id, n]));
 const out = new Map(), inc = new Map();
 D.nodes.forEach(n => { out.set(n.id, []); inc.set(n.id, []) });
@@ -172,6 +275,11 @@ const cur = e => e.type !== 'cites';
 const hasRel = id => out.get(id).length + inc.get(id).length > 0;
 const nCur = D.edges.filter(cur).length, nCite = D.edges.length - nCur;
 const themeName = Object.fromEntries(D.themes.map(t => [t.key, t.name]));
+function themeLabel(key) {
+  const raw = themeName[key] || key;
+  if (curLang === 'en' && /[\u4e00-\u9fff]/.test(raw) && THEME_EN[key]) return THEME_EN[key];
+  return raw;
+}
 
 const st = { q: '', tier: 'all', score: 0, sym: '', prob: '', blk: '', onlyRel: false, cites: true, sel: null };
 const years = D.nodes.map(n => n.year).filter(Boolean);
@@ -222,6 +330,7 @@ function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;'
 
 let pos = new Map();
 function render() {
+  const t = T();
   const svg = $('#svg'); svg.textContent = '';
   const lanesEl = $('#lanes'); lanesEl.textContent = '';
   const shown = D.nodes.filter(passHide);
@@ -236,13 +345,13 @@ function render() {
   pos = new Map();
   let y = TOP;
   const bands = [];
-  D.themes.forEach((t, ti) => {
+  D.themes.forEach((th, ti) => {
     let rows = 1, cnt = 0;
-    cols.forEach((_, ci) => { const a = cell.get(t.key + '|' + ci) || []; cnt += a.length; rows = Math.max(rows, Math.ceil(a.length / PER)) });
+    cols.forEach((_, ci) => { const a = cell.get(th.key + '|' + ci) || []; cnt += a.length; rows = Math.max(rows, Math.ceil(a.length / PER)) });
     const h = Math.max(54, rows * STEP + 16);
-    bands.push({ t, y, h, cnt, ti });
+    bands.push({ th, y, h, cnt, ti });
     cols.forEach((_, ci) => {
-      (cell.get(t.key + '|' + ci) || []).forEach((n, i) => {
+      (cell.get(th.key + '|' + ci) || []).forEach((n, i) => {
         pos.set(n.id, { x: PADL + ci * COLW + 7 + (i % PER) * STEP + STEP / 2, y: y + 8 + Math.floor(i / PER) * STEP + STEP / 2 });
       });
     });
@@ -254,7 +363,7 @@ function render() {
     if (b.ti % 2 === 0) el('rect', { x: 0, y: b.y, width: W, height: b.h, fill: 'var(--band)' }, svg);
     const d = document.createElement('div');
     d.style.top = b.y + 'px'; d.style.height = b.h + 'px';
-    d.innerHTML = `${esc(b.t.name)}<small>${b.cnt} 篇</small>`;
+    d.innerHTML = `${esc(themeLabel(b.th.key))}<small>${esc(t.papersUnit(b.cnt))}</small>`;
     if (b.ti % 2 === 0) d.style.background = 'var(--band)';
     lanesEl.appendChild(d);
   });
@@ -297,7 +406,7 @@ function render() {
     g.addEventListener('mouseleave', () => { $('#tip').hidden = true });
   });
   const yrStr = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '—';
-  $('#stats').innerHTML = `<span><b>${shown.length}</b>顯示中</span><span><b>${nCur}</b>條人工關係</span><span><b>${nCite}</b>條全文引用</span><span><b>${yrStr}</b>年份</span>`;
+  $('#stats').innerHTML = t.stats(shown.length, nCur, nCite, yrStr);
 }
 function tip(n, p) {
   const t = $('#tip'), sc = $('#scroll');
@@ -306,11 +415,9 @@ function tip(n, p) {
   t.style.left = Math.min(118 + p.x - sc.scrollLeft + 12, $('#chart').clientWidth - 290) + 'px';
   t.style.top = (p.y + 10) + 'px';
 }
-const REL_LABEL = { builds_on: '建立在', improves: '改善', tradeoff: '取捨比較', cites: '引用' };
-const REL_LABEL_IN = { builds_on: '被延伸', improves: '被改善', tradeoff: '取捨比較', cites: '被引用' };
 function relItem(e, otherId, label) {
-  const o = byId.get(otherId);
-  return `<li><button type="button" data-go="${esc(otherId)}"><span class="k">${label}</span> <b class="t">${esc(otherId)}</b> ${o.year || ''} ${esc(o.author)}：${esc(o.short)}${e.ev ? ` <span class="ev">[${esc(e.ev)}]</span>` : ''}</button></li>`;
+  const t = T(), o = byId.get(otherId), ev = t.evText(e.ev);
+  return `<li><button type="button" data-go="${esc(otherId)}"><span class="k">${esc(label)}</span> <b class="t">${esc(otherId)}</b> ${o.year || ''} ${esc(o.author)}${t.colon}${esc(o.short)}${ev ? ` <span class="ev">[${esc(ev)}]</span>` : ''}</button></li>`;
 }
 function chainText(id) {
   const L = lineage(id);
@@ -318,8 +425,8 @@ function chainText(id) {
   return ids.map(n => `${n.year || '?'}  ${n.id}  ${n.author}${n.venue ? ', ' + n.venue : ''} — ${n.short}`).join('\n');
 }
 function hop2(id) {
-  const ok = e => st.cites || cur(e);
-  const lab = (e, dirOut) => (dirOut ? REL_LABEL : REL_LABEL_IN)[e.type] || e.type;
+  const t = T(), ok = e => st.cites || cur(e);
+  const lab = (e, dirOut) => (dirOut ? t.relOut : t.relIn)[e.type] || e.type;
   const first = new Set([id]);
   out.get(id).filter(ok).forEach(e => first.add(e.t)); inc.get(id).filter(ok).forEach(e => first.add(e.s));
   const res = [], seen = new Set(first);
@@ -331,28 +438,28 @@ function hop2(id) {
   return res.sort((a, b) => b[3] - a[3] || (byId.get(a[0]).year || 0) - (byId.get(b[0]).year || 0));
 }
 function detail() {
-  const box = $('#detail');
+  const t = T(), box = $('#detail');
   const n = byId.get(st.sel);
-  if (!n) { box.innerHTML = '<p class="meta">點時間軸上任一篇，看它的用途、關鍵數字與前後脈絡。</p>'; return }
+  if (!n) { box.innerHTML = `<p class="meta">${esc(t.emptyDetail)}</p>`; return }
   const doi = n.doi ? String(n.doi).replace(/\.$/, '') : '';
   const L = lineage(n.id);
-  let h = `<div class="idrow"><span class="badge">${esc(n.id)}</span><span class="pill">${n.tier}${n.tier === 'core' ? ' · ' + n.score + ' 分' : ''}</span><span class="pill">${esc(themeName[n.theme] || n.theme)}</span></div>
+  let h = `<div class="idrow"><span class="badge">${esc(n.id)}</span><span class="pill">${n.tier}${n.tier === 'core' ? t.scoreUnit(n.score) : ''}</span><span class="pill">${esc(themeLabel(n.theme))}</span></div>
     <h2>${esc(n.title)}</h2>
     <div class="meta">${esc(n.author)}${n.venue ? ' · ' + esc(n.venue) : ''} · ${n.year || '?'}${n.proc ? ' · ' + esc(n.proc) : ''}${doi ? ` · <a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">DOI</a>` : ''}</div>`;
-  if (n.use) h += `<div class="sec"><h3>對本研究的用途</h3><p>${esc(n.use)}</p></div>`;
-  if (n.reason && n.reason !== n.use) h += `<div class="sec"><h3>分級理由</h3><p>${esc(n.reason)}</p></div>`;
-  if (n.symptoms.length) h += `<div class="sec"><h3>機制／症狀標籤</h3><div class="chips">${n.symptoms.map(s => `<button type="button" class="chip" data-sym="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
-  if ((n.problems || []).length) h += `<div class="sec"><h3>對應問題</h3><ul class="rel">${n.problems.map(x => `<li><button type="button" class="link" data-prob="${esc(x)}"><b>${esc(x)}</b> ${esc((D.problems || {})[x] || '')}</button></li>`).join('')}</ul></div>`;
-  if (n.blocks.length) h += `<div class="sec"><h3>子題</h3><div class="chips">${n.blocks.map(b => `<button type="button" class="chip" data-blk="${esc(b)}">${esc(b)}</button>`).join('')}</div></div>`;
-  if (n.kn.length) h += `<div class="sec"><h3>關鍵數字</h3><ul class="kn">${n.kn.map(k => `<li><span class="v">${esc(k.v)}</span> <span class="loc">[${esc(k.loc)}]</span><details><summary>原句</summary><q>${esc(k.q)}</q></details></li>`).join('')}</ul></div>`;
+  if (n.use) h += `<div class="sec"><h3>${esc(t.sec.use)}</h3><p>${esc(n.use)}</p></div>`;
+  if (n.reason && n.reason !== n.use) h += `<div class="sec"><h3>${esc(t.sec.reason)}</h3><p>${esc(n.reason)}</p></div>`;
+  if (n.symptoms.length) h += `<div class="sec"><h3>${esc(t.sec.sym)}</h3><div class="chips">${n.symptoms.map(s => `<button type="button" class="chip" data-sym="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
+  if ((n.problems || []).length) h += `<div class="sec"><h3>${esc(t.sec.prob)}</h3><ul class="rel">${n.problems.map(x => `<li><button type="button" class="link" data-prob="${esc(x)}"><b>${esc(x)}</b> ${esc((D.problems || {})[x] || '')}</button></li>`).join('')}</ul></div>`;
+  if (n.blocks.length) h += `<div class="sec"><h3>${esc(t.sec.blk)}</h3><div class="chips">${n.blocks.map(b => `<button type="button" class="chip" data-blk="${esc(b)}">${esc(b)}</button>`).join('')}</div></div>`;
+  if (n.kn.length) h += `<div class="sec"><h3>${esc(t.sec.kn)}</h3><ul class="kn">${n.kn.map(k => `<li><span class="v">${esc(k.v)}</span> <span class="loc">[${esc(k.loc)}]</span><details><summary>${esc(t.sec.raw)}</summary><q>${esc(k.q)}</q></details></li>`).join('')}</ul></div>`;
   const ord = (a, b) => cur(b) - cur(a);
   const o = [...out.get(n.id)].sort(ord), i = [...inc.get(n.id)].sort(ord);
-  if (o.length) h += `<div class="sec"><h3>與前人的關係</h3><ul class="rel">${o.map(e => relItem(e, e.t, REL_LABEL[e.type])).join('')}</ul></div>`;
-  if (i.length) h += `<div class="sec"><h3>後來的工作</h3><ul class="rel">${i.map(e => relItem(e, e.s, REL_LABEL_IN[e.type])).join('')}</ul></div>`;
-  if (L.anc.size + L.des.size) h += `<div class="sec"><h3>完整演進鏈（${L.anc.size + L.des.size + 1} 篇）</h3><div class="chain" id="chaintxt">${esc(chainText(n.id))}</div></div>`;
+  if (o.length) h += `<div class="sec"><h3>${esc(t.sec.out)}</h3><ul class="rel">${o.map(e => relItem(e, e.t, t.relOut[e.type])).join('')}</ul></div>`;
+  if (i.length) h += `<div class="sec"><h3>${esc(t.sec.inc)}</h3><ul class="rel">${i.map(e => relItem(e, e.s, t.relIn[e.type])).join('')}</ul></div>`;
+  if (L.anc.size + L.des.size) h += `<div class="sec"><h3>${esc(t.sec.chain(L.anc.size + L.des.size + 1))}</h3><div class="chain" id="chaintxt">${esc(chainText(n.id))}</div></div>`;
   const H2 = hop2(n.id);
-  if (H2.length) h += `<div class="sec"><h3>2 層上下游（${H2.length} 篇）</h3><ul class="rel">${H2.slice(0, 30).map(([v, via, lab]) => { const m = byId.get(v); return `<li><button type="button" class="link" data-go="${esc(v)}">${esc(lab)} <b>${esc(v)}</b>（${m.year || '?'}）${esc(m.short)}</button> <span class="ev">經 ${esc(via)}</span></li>` }).join('')}</ul></div>`;
-  h += `<div class="sec"><h3>庫內位置</h3><div class="path">${esc(n.path)}</div></div>`;
+  if (H2.length) h += `<div class="sec"><h3>${esc(t.sec.hop2(H2.length))}</h3><ul class="rel">${H2.slice(0, 30).map(([v, via, lab]) => { const m = byId.get(v); return `<li><button type="button" class="link" data-go="${esc(v)}">${esc(lab)} <b>${esc(v)}</b> (${m.year || '?'}) ${esc(m.short)}</button> <span class="ev">${esc(t.sec.via)}${esc(via)}</span></li>` }).join('')}</ul></div>`;
+  h += `<div class="sec"><h3>${esc(t.sec.path)}</h3><div class="path">${esc(n.path)}</div></div>`;
   box.innerHTML = h;
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => select(b.dataset.go, true)));
   box.querySelectorAll('[data-sym]').forEach(b => b.addEventListener('click', () => { st.sym = b.dataset.sym; $('#sym').value = st.sym; st.sel = null; update() }));
@@ -360,7 +467,7 @@ function detail() {
   box.querySelectorAll('[data-blk]').forEach(b => b.addEventListener('click', () => { st.blk = b.dataset.blk; $('#blk').value = st.blk; st.sel = null; update() }));
 }
 function chains() {
-  const seen = new Set(), comps = [];
+  const t = T(), seen = new Set(), comps = [];
   D.nodes.forEach(n => {
     if (seen.has(n.id) || !out.get(n.id).concat(inc.get(n.id)).some(cur)) return;
     const c = [], stack = [n.id]; seen.add(n.id);
@@ -376,8 +483,8 @@ function chains() {
     const th = {}; c.forEach(n => th[n.theme] = (th[n.theme] || 0) + 1);
     const main = Object.entries(th).sort((a, b) => b[1] - a[1])[0][0];
     const ys = c.map(n => n.year).filter(Boolean);
-    return `<div class="card"><h3>${esc(themeName[main] || main)}<span>${ys.length ? Math.min(...ys) + '–' + Math.max(...ys) : ''} · ${c.length} 篇</span></h3><ol>` +
-      c.map(n => `<li data-id="${esc(n.id)}"><button type="button" data-go="${esc(n.id)}"><span class="y">${n.year || '?'}</span><span class="i">${esc(n.id)}</span><span class="s">${esc(n.author)}：${esc(n.short)}</span></button></li>`).join('') +
+    return `<div class="card"><h3>${esc(themeLabel(main))}<span>${ys.length ? Math.min(...ys) + '–' + Math.max(...ys) : ''} · ${esc(t.papersUnit(c.length))}</span></h3><ol>` +
+      c.map(n => `<li data-id="${esc(n.id)}"><button type="button" data-go="${esc(n.id)}"><span class="y">${n.year || '?'}</span><span class="i">${esc(n.id)}</span><span class="s">${esc(n.author)}${esc(t.colon)}${esc(n.short)}</span></button></li>`).join('') +
       `</ol></div>`;
   }).join('');
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => select(b.dataset.go, true)));
@@ -395,15 +502,56 @@ function syncControls() {
   document.querySelectorAll('#score button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === st.score));
   $('#onlyrel').checked = st.onlyRel;
 }
+
 const probCount = {}, blkCount = {}, symCount = {};
 D.nodes.forEach(n => {
   (n.problems || []).forEach(s => probCount[s] = (probCount[s] || 0) + 1);
   n.blocks.forEach(s => blkCount[s] = (blkCount[s] || 0) + 1);
   n.symptoms.forEach(s => symCount[s] = (symCount[s] || 0) + 1);
 });
-Object.keys(probCount).sort().forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = `${s}（${probCount[s]}）`; $('#prob').appendChild(o) });
-Object.entries(blkCount).sort((a, b) => b[1] - a[1]).forEach(([s, c]) => { const o = document.createElement('option'); o.value = s; o.textContent = `${s}（${c}）`; $('#blk').appendChild(o) });
-Object.entries(symCount).sort((a, b) => b[1] - a[1]).forEach(([s, c]) => { const o = document.createElement('option'); o.value = s; o.textContent = `${s}（${c}）`; $('#sym').appendChild(o) });
+Object.keys(probCount).sort().forEach(s => { const o = document.createElement('option'); o.value = s; o.dataset.cnt = probCount[s]; $('#prob').appendChild(o) });
+Object.entries(blkCount).sort((a, b) => b[1] - a[1]).forEach(([s, c]) => { const o = document.createElement('option'); o.value = s; o.dataset.cnt = c; $('#blk').appendChild(o) });
+Object.entries(symCount).sort((a, b) => b[1] - a[1]).forEach(([s, c]) => { const o = document.createElement('option'); o.value = s; o.dataset.cnt = c; $('#sym').appendChild(o) });
+
+function setLang(lang, persist = false) {
+  curLang = lang === 'en' ? 'en' : 'zh';
+  const t = T();
+  document.documentElement.lang = curLang === 'en' ? 'en' : 'zh-Hant';
+  if (persist) { try { localStorage.setItem('plk_evo_lang', curLang) } catch {} }
+  document.querySelectorAll('#langsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === curLang));
+  const titleText = D.project ? (D.project + t.titleSuffix) : t.defaultTitle;
+  document.title = titleText;
+  $('#ptitle').textContent = titleText;
+  $('#psub').textContent = t.sub;
+  $('#lbl-q').textContent = t.q;
+  $('#q').placeholder = t.qPh;
+  $('#lbl-tier').textContent = t.tier;
+  $('#btn-tier-all').textContent = t.all;
+  $('#btn-tier-core').textContent = t.coreOnly;
+  $('#lbl-score').textContent = t.score;
+  $('#btn-score-all').textContent = t.all;
+  $('#lbl-sym').textContent = t.sym;
+  $('#lbl-prob').textContent = t.prob;
+  $('#lbl-blk').textContent = t.blk;
+  $('#lbl-onlyrel').textContent = t.onlyRel;
+  $('#lbl-showcites').textContent = t.showCites;
+  $('#leg-c3').textContent = t.legC3;
+  $('#leg-c2').textContent = t.legC2;
+  $('#leg-c1').textContent = t.legC1;
+  $('#leg-cites').textContent = t.legCites;
+  $('#chains-title').textContent = t.chainsTitle;
+  $('#chains-desc').textContent = t.chainsDesc;
+  $('#pfoot').innerHTML = t.footHtml;
+  ['#prob', '#blk', '#sym'].forEach(sel => {
+    const elSel = $(sel);
+    Array.from(elSel.options).forEach((o, idx) => {
+      o.textContent = idx === 0 ? t.optAll : t.parens(o.value, o.dataset.cnt);
+    });
+  });
+  chains();
+  update();
+}
+
 $('#q').addEventListener('input', e => { st.q = e.target.value.trim(); st.sel = null; update() });
 $('#sym').addEventListener('change', e => { st.sym = e.target.value; st.sel = null; update() });
 $('#prob').addEventListener('change', e => { st.prob = e.target.value; st.sel = null; update() });
@@ -412,8 +560,9 @@ $('#onlyrel').addEventListener('change', e => { st.onlyRel = e.target.checked; u
 $('#showcites').addEventListener('change', e => { st.cites = e.target.checked; update() });
 document.querySelectorAll('#tier button').forEach(b => b.addEventListener('click', () => { st.tier = b.dataset.v; syncControls(); update() }));
 document.querySelectorAll('#score button').forEach(b => b.addEventListener('click', () => { st.score = +b.dataset.v; syncControls(); update() }));
-chains();
+document.querySelectorAll('#langsw button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang, true)));
+
 st.sel = D.nodes[0]?.id || null;
-update();
+setLang(detectLang(), false);
 </script>
 </html>
