@@ -25,8 +25,9 @@ class PaperLibraryKitTests(unittest.TestCase):
                 shutil.copy2(item, dst)
         cfg_path = self.tmp / "config" / "paper_config.yaml"
         txt = cfg_path.read_text(encoding="utf-8")
-        txt = txt.replace("~/Desktop/my_papers_pdf", str(self.tmp / "pdf_archive"))
-        txt = txt.replace("C:\\\\Users\\\\YourName\\\\Desktop\\\\my_papers_pdf", str(self.tmp / "pdf_archive"))
+        archive = (self.tmp / "pdf_archive").as_posix()  # forward slashes: safe inside YAML double quotes
+        txt = txt.replace("~/Desktop/my_papers_pdf", archive)
+        txt = txt.replace(r"C:\\Users\\YourName\\Desktop\\my_papers_pdf", archive)
         cfg_path.write_text(txt, encoding="utf-8")
 
     def tearDown(self):
@@ -36,15 +37,19 @@ class PaperLibraryKitTests(unittest.TestCase):
         env = os.environ.copy()
         if env_extra:
             env.update(env_extra)
-        return subprocess.run(
+        env["PYTHONUTF8"] = "1"
+        r = subprocess.run(
             [sys.executable, *args],
             cwd=self.tmp,
             input=stdin_text,
             capture_output=True,
             text=True,
-            check=check,
+            encoding="utf-8",
             env=env,
         )
+        if check and r.returncode != 0:
+            self.fail(f"{args} exited {r.returncode}\nSTDOUT:\n{r.stdout}\nSTDERR:\n{r.stderr}")
+        return r
 
     def _seed_two_papers(self):
         self.run_cmd("init_library.py")

@@ -25,7 +25,7 @@ def problems_rel():
     sys.path.insert(0, TOOLS)
     try:
         import lib_config as cfg
-        return os.path.relpath(cfg.problems_path(), ROOT).replace("\\", "/")
+        return os.path.relpath(os.path.realpath(cfg.problems_path()), os.path.realpath(ROOT)).replace("\\", "/")
     except Exception:
         return "docs/research_problems.md"
 
