@@ -8,6 +8,8 @@
 
 **Stop letting AI coding agents hallucinate DOIs and burn tokens reading raw PDFs.**
 
+![Demo: a fabricated quote is rejected, the real verbatim quote passes](assets/demo/demo.gif)
+
 `paper-library-kit` is a **Git-native, verbatim-verified literature knowledge graph, PDF-to-Markdown pipeline, and proactive debugging hook** designed for **Claude Code, Codex, Cursor, and Perplexity/Gemini research workflows**.
 
 > **English** ｜ [繁體中文版說明 (Traditional Chinese)](README.zh-TW.md) ｜ [Live Interactive Evolution Graph Demo (16 Real AI-Agent/RAG Papers)](https://debiddo0506.github.io/paper-library-kit/)
