@@ -2,9 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.1.2] - 2026-12-03
 ### Added
 - Optional stdio MCP server (`plk mcp`) and `paper-library-kit[mcp]` extra exposing `search`, `show`, `neighbors`, and `path` tools with CLI `--json` parity tests (by `@Boulea7` in [#16](https://github.com/Debiddo0506/paper-library-kit/pull/16), closes [#11](https://github.com/Debiddo0506/paper-library-kit/issues/11)).
+- CI matrix now also syntax-checks `paper_library_kit/*.py` and runs the optional `.[mcp]` stdio integration tests across Linux, Windows, and macOS.
 
 ## [0.1.1] - 2026-12-03
 ### Fixed
@@ -19,6 +20,6 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ### Added
 - Initial release: `plk` CLI, PDF ingest/OCR, card & tag validators, relation graph, interactive evolution graph, Claude Code hook, bilingual prompts, 16-paper demo.
 
-[Unreleased]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.1.1...HEAD
+[0.1.2]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Debiddo0506/paper-library-kit/releases/tag/v0.1.0

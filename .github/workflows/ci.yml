@@ -25,6 +25,10 @@ jobs:
         run: pip install .
       - name: Syntax check all Python tools
         shell: bash
-        run: python -m py_compile init_library.py papers/tools/*.py .claude/hooks/*.py
-      - name: Run unit and integration tests
+        run: python -m py_compile init_library.py paper_library_kit/*.py papers/tools/*.py .claude/hooks/*.py
+      - name: Run unit and integration tests (base)
         run: python -m unittest discover -s tests -v
+      - name: Install optional MCP extra
+        run: pip install ".[mcp]"
+      - name: Run MCP stdio tests
+        run: python -m unittest tests/test_mcp.py -v
