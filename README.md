@@ -1,5 +1,7 @@
 # Paper Library Kit (`plk`)
 
+<!-- mcp-name: io.github.Debiddo0506/paper-library-kit -->
+
 [![CI](https://github.com/Debiddo0506/paper-library-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Debiddo0506/paper-library-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
