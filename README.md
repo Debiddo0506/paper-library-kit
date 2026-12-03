@@ -67,7 +67,7 @@ flowchart LR
 ```bash
 git clone https://github.com/Debiddo0506/paper-library-kit.git
 cd paper-library-kit
-pip install -e ".[all]"     # or `pip install -e .` without PDF conversion extras
+pip install -e ".[all]"     # or `pip install -e .` without optional extras
 ```
 > Optional system packages for scanned PDFs: `poppler-utils` (`pdftoppm`/`pdftotext`) and `tesseract-ocr`.  
 > Optional environment variable for high-rate OpenAlex queries: `export OPENALEX_API_KEY=...`
@@ -101,6 +101,48 @@ python examples/demo_build.py
 ### Ready-to-Use Prompt Templates
 - **English**: [`prompts/en/`](prompts/en/) (`00_AGENT_LITERATURE_RULES.md` through `05_PROMPT_RELATION_NETWORK.md`)
 - **繁體中文**: [`prompts/`](prompts/) (`00_AGENT_LITERATURE_RULES.md` through `05_PROMPT_RELATION_NETWORK.md`)
+
+---
+
+## Local MCP Server
+
+Install the optional MCP extra from this checkout.
+
+```bash
+pip install '.[mcp]'
+```
+
+Start the stdio server with `plk mcp --project-dir /absolute/path/to/my-research`.
+Without `--project-dir`, `plk` looks for the library from the current working
+directory. Point it at a trusted, initialized local library. The server runs
+that library's existing query scripts and reads its local index.
+
+Clients that use `mcpServers` can launch it with this configuration.
+
+```json
+{
+  "mcpServers": {
+    "paper-library": {
+      "command": "/absolute/path/to/plk",
+      "args": ["mcp", "--project-dir", "/absolute/path/to/my-research"]
+    }
+  }
+}
+```
+
+The client can discover and call four read-only tools.
+
+| Tool | Example arguments |
+|---|---|
+| `search` | `{"terms": ["tile-rendering"], "limit": 5}` |
+| `show` | `{"paper_id": "R01"}` |
+| `neighbors` | `{"paper_id": "R01", "depth": 2, "include_cites": false}` |
+| `path` | `{"start_id": "R01", "end_id": "R02"}` |
+
+Each tool returns the corresponding CLI `--json` value in a `result` field.
+For full-text queries, pass `"fulltext": true` with `terms`. For indexed
+queries, `search` also accepts `block` and `text`. Graph tools include citation
+edges by default. A disconnected `path` returns `{"result": null}`.
 
 ---
 

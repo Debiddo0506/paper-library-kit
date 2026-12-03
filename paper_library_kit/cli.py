@@ -45,6 +45,7 @@ Usage:
   plk neighbors <ID>           Traverse citation & semantic relation graph (--depth N)
   plk path <ID_A> <ID_B>       Find shortest evolution path between two papers
   plk vocab                    List controlled vocabulary usage counts
+  plk mcp [--project-dir DIR]  Serve local paper queries over MCP stdio (optional)
   plk verify <file.md>         Verify all DOIs in a markdown file against Crossref (catch fake DOIs)
   plk lit <search|refs|cites>  Query Crossref / OpenAlex academic APIs with local deduplication
   plk chain [options]          Expand backward/forward citation chains from seed papers
@@ -130,6 +131,10 @@ def main(argv: list[str] | None = None) -> int:
     cmd, rest = args[0], args[1:]
     if cmd == "init":
         return cmd_init(rest)
+    if cmd == "mcp":
+        from .mcp_server import main as serve_mcp
+
+        return serve_mcp(rest)
     if cmd not in SUBCOMMANDS:
         print(f"Unknown command: {cmd}\nRun `plk --help` to see available commands.", file=sys.stderr)
         return 2
