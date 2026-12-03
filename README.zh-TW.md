@@ -23,23 +23,23 @@
 
 ## 5 分鐘快速開始
 
-### 方式 A：直接安裝 `plk` CLI（推薦）
+### 方式 A：從 PyPI 直接安裝 `plk` CLI（推薦）
 ```bash
-pip install -e ".[all]"      # 或從原始碼目錄執行 pip install .
-plk init ./my-research       # 在任意專案一鍵建好骨架與 tools
+pip install "paper-library-kit[all]"   # 或只裝核心 CLI：pip install paper-library-kit
+plk init ./my-research                 # 在任意專案一鍵建好骨架與 tools
 cd my-research
 ```
 
-### 方式 B：直接 Clone 範本庫
+### 方式 B：直接用 `uvx` 啟動 MCP Server（免手動 Clone）
+已登錄至 Official MCP Registry（`io.github.Debiddo0506/paper-library-kit`）與 [Glama MCP Servers](https://glama.ai/mcp/servers/Debiddo0506/paper-library-kit)：
+```bash
+uvx --from "paper-library-kit[mcp]" plk mcp --project-dir /absolute/path/to/my-research
+```
+
+### 方式 C：從原始碼試玩 16 篇真實 AI Agent / RAG 論文 Demo
 ```bash
 git clone https://github.com/Debiddo0506/paper-library-kit.git
 cd paper-library-kit
-pip install -r requirements.txt
-python init_library.py
-```
-
-### 試玩 16 篇真實 AI Agent / RAG / 防幻覺論文 Demo
-```bash
 python examples/demo_build.py
 # 接著用瀏覽器打開 examples/demo_evo_graph.html
 ```
@@ -54,7 +54,7 @@ python examples/demo_build.py
 | **2. PDF 轉 AI 易讀版** | `plk ingest`、`plk ocr`、`plk audit-pdfs` | [`prompts/03_PROMPT_TRIAGE_AND_CONVERT.md`](prompts/03_PROMPT_TRIAGE_AND_CONVERT.md) |
 | **3. 分級建卡防幻覺** | `plk cards`、`plk check`、`plk meta-health`、`plk triage-apply` | [`prompts/04_PROMPT_CARDS_AND_TAGS.md`](prompts/04_PROMPT_CARDS_AND_TAGS.md)<br>＋[`prompts/00_AGENT_LITERATURE_RULES.md`](prompts/00_AGENT_LITERATURE_RULES.md) |
 | **4. 關係網與演進圖** | `plk backfill`、`plk rel-context`、`plk check-relations`、`plk cites`、`plk graph` | [`prompts/05_PROMPT_RELATION_NETWORK.md`](prompts/05_PROMPT_RELATION_NETWORK.md) |
-| **5. 檢索與主動提醒** | `plk search`、`plk show`、`plk neighbors`、`plk path`、`.claude/hooks/paper_hint.py` | [`prompts/01_CLAUDE_SYSTEM_PROMPT.md`](prompts/01_CLAUDE_SYSTEM_PROMPT.md) |
+| **5. 檢索與主動提醒** | `plk search`、`plk show`、`plk neighbors`、`plk path`、`plk mcp`、`.claude/hooks/paper_hint.py` | [`prompts/01_CLAUDE_SYSTEM_PROMPT.md`](prompts/01_CLAUDE_SYSTEM_PROMPT.md) |
 
 ---
 
@@ -64,5 +64,5 @@ python examples/demo_build.py
 python -m unittest discover -s tests -v
 ```
 
-歡迎看 [`ROADMAP.md`](ROADMAP.md) 與 [`CONTRIBUTING.md`](CONTRIBUTING.md) 認領 `good first issue`。  
+歡迎前往瀏覽 [14 個開放認領的 `good first issue`](https://github.com/Debiddo0506/paper-library-kit/issues?q=is%3Aopen+label%3A%22good+first+issue%22)，或參考 [`ROADMAP.md`](ROADMAP.md) 與 [`CONTRIBUTING.md`](CONTRIBUTING.md)。  
 **授權**：MIT License（切勿將受版權保護的論文原始 PDF 推送到公開 GitHub）。

@@ -49,8 +49,8 @@ flowchart LR
 
 1. **Catching misquoted metrics before they enter your notes (`plk check`)**:
    ```text
-   ✗ [數字查無] M05: 5 datasets @ plug-and-play retrieval correction evaluation
-   ✗ [引句無此數值] M05: 5 «Experiments on five datasets demonstrate that CRAG»
+   ✗ [number not found]    M05: 5 datasets @ plug-and-play retrieval correction evaluation
+   ✗ [value not in quote]  M05: 5 «Experiments on five datasets demonstrate that CRAG»
    ```
    If the paper text says `"five datasets"` and an LLM rewrites `"5"`, or attaches a model number like `SM15T30A` as `30 A`, `check_core_tags.py` rejects it immediately.
 
@@ -59,31 +59,28 @@ flowchart LR
    | Verdict              | Sim  | DOI                        | Crossref Actual Title                     | In Lib |
    |----------------------|------|----------------------------|-------------------------------------------|--------|
    | OK                   | 1.00 | 10.48550/arxiv.2210.03629  | ReAct: Synergizing Reasoning and Acting   | M01    |
-   | DOI 錯（指到別篇）    | 0.14 | 10.1109/jssc.2020.9999999  | Unrelated Journal Article                 | —      |
+   | MISMATCH (wrong ref) | 0.14 | 10.1109/jssc.2020.9999999  | Unrelated Journal Article                 | —      |
    ```
 
 ---
 
-## Quick Start (5 Minutes)
+## Quick Start (30 Seconds)
 
-### 1. Install the `plk` CLI
+### Option A: Install from PyPI (Recommended)
 ```bash
-git clone https://github.com/Debiddo0506/paper-library-kit.git
-cd paper-library-kit
-pip install -e ".[all]"     # or `pip install -e .` without optional extras
-```
-> Optional system packages for scanned PDFs: `poppler-utils` (`pdftoppm`/`pdftotext`) and `tesseract-ocr`.  
-> Optional environment variable for high-rate OpenAlex queries: `export OPENALEX_API_KEY=...`
-
-### 2. Initialize a Project
-```bash
+pip install "paper-library-kit[all]"   # or `pip install paper-library-kit` for core CLI only
 plk init ./my-research
 cd my-research
 ```
 Edit [`config/paper_config.yaml`](config/paper_config.yaml) for your domain (`topics`, `themes` swimlanes, controlled `vocab`, `aliases`, and local `pdf_archive_dir`).
 
-### 3. Try the 16-Paper Real Demo Immediately
+> Optional system packages for scanned PDFs: `poppler-utils` (`pdftoppm`/`pdftotext`) and `tesseract-ocr`.  
+> Optional environment variable for high-rate OpenAlex queries: `export OPENALEX_API_KEY=...`
+
+### Option B: Clone & Run the 16-Paper Interactive Demo Locally
 ```bash
+git clone https://github.com/Debiddo0506/paper-library-kit.git
+cd paper-library-kit
 python examples/demo_build.py
 # Open examples/demo_evo_graph.html in your browser
 ```
@@ -109,31 +106,35 @@ python examples/demo_build.py
 
 ## Local MCP Server
 
-Install the optional MCP extra from this checkout.
+Listed on PyPI, the **Official MCP Registry** (`io.github.Debiddo0506/paper-library-kit`), and **Glama**.
 
+### Zero-Clone Launch via `uvx`
 ```bash
-pip install '.[mcp]'
+uvx --from "paper-library-kit[mcp]" plk mcp --project-dir /absolute/path/to/my-research
 ```
+Or install into your Python environment with `pip install "paper-library-kit[mcp]"` and run `plk mcp --project-dir ...`. Without `--project-dir`, `plk` looks for an initialized library in the current working directory.
 
-Start the stdio server with `plk mcp --project-dir /absolute/path/to/my-research`.
-Without `--project-dir`, `plk` looks for the library from the current working
-directory. Point it at a trusted, initialized local library. The server runs
-that library's existing query scripts and reads its local index.
-
-Clients that use `mcpServers` can launch it with this configuration.
+Clients that support `mcpServers` (Claude Desktop, Claude Code, Cursor, etc.) can configure it directly:
 
 ```json
 {
   "mcpServers": {
     "paper-library": {
-      "command": "/absolute/path/to/plk",
-      "args": ["mcp", "--project-dir", "/absolute/path/to/my-research"]
+      "command": "uvx",
+      "args": [
+        "--from",
+        "paper-library-kit[mcp]",
+        "plk",
+        "mcp",
+        "--project-dir",
+        "/absolute/path/to/my-research"
+      ]
     }
   }
 }
 ```
 
-The client can discover and call four read-only tools.
+The client discovers four read-only tools:
 
 | Tool | Example arguments |
 |---|---|
@@ -163,7 +164,7 @@ View the server listing on [Glama MCP Servers](https://glama.ai/mcp/servers/Debi
 python -m unittest discover -s tests -v
 ```
 
-See [`ROADMAP.md`](ROADMAP.md) for `good first issue` ideas (Marker/Docling backend, BibTeX/Zotero importer, MCP server wrapper, Obsidian exporter, domain presets) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for guidelines.
+Ready to contribute? Browse the [14 open `good first issue` tickets](https://github.com/Debiddo0506/paper-library-kit/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or see [`ROADMAP.md`](ROADMAP.md) (Marker/Docling backend, BibTeX/Zotero importer, arXiv downloader, Obsidian exporter, `--lang en` CLI mode, domain presets) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 
