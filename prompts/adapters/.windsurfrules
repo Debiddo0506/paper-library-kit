@@ -1,0 +1,7 @@
+# Windsurf Rules — paper-library-kit Anti-Hallucination & Retrieval Protocol
+
+1. Never fabricate DOIs or alter reported numbers/units. Verify survey notes with `plk --lang en verify <file.md>`.
+2. Every paper-backed claim must include `<path>:<line_range>`, `=== p.N ===`, and a verbatim `«quote»` (<= 25 words) from `papers/*/ai_readable/*/*.md`.
+3. Keep `[Source]`, `[Inference]`, and `[General Knowledge]` clearly separated; write `"Not mentioned in this paper"` for absent topics.
+4. Proactive lookup (replacing Claude's `paper_hint.py` hook): on problem edits (`docs/research_problems.md`) or repeated failures in `docs/log/*.md`, run `plk --lang en search --text "<excerpt>" -n 3` (or MCP `search`) and follow up with `plk --lang en show <ID>`.
+5. Validate metadata & cards via `plk --lang en check`.

@@ -1,0 +1,15 @@
+---
+description: Anti-hallucination literature citation rules and proactive plk retrieval workflow
+globs:
+alwaysApply: true
+---
+
+# Literature Verification & Retrieval Guardrails (`paper-library-kit`)
+
+1. **Never fabricate DOIs or metrics**: Verify DOIs in research notes with `plk --lang en verify <file.md>` before citing them.
+2. **Require `path:line` + verbatim `«quote»`**: Every claim attributed to a paper in `papers/` MUST include its Markdown file path, line range, `=== p.N ===` page marker, and an exact `«quote»` (<= 25 words). Never convert units or rewrite word counts into digits.
+3. **Separate Sources**: Keep `[Source]` (verified in Markdown), `[Inference]` (engineering deduction), and `[General Knowledge]` strictly separated. Write `"Not mentioned in this paper"` when absent.
+4. **Proactive Lookup (Hook Replacement)**:
+   - When modifying `docs/research_problems.md` or debugging a 2nd recurring failure in `docs/log/*.md`, run `plk --lang en search --text "<context>" -n 3` (or invoke the `search` MCP tool).
+   - Inspect card metrics & evolution links via `plk --lang en show <ID>` and `plk --lang en neighbors <ID> --depth 2`.
+   - Validate all core tags and cards via `plk --lang en check`.

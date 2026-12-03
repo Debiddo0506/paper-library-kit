@@ -80,7 +80,7 @@ uvx --from "paper-library-kit[mcp]" plk mcp --demo
 ### Option B: Start Your Own Research Library
 ```bash
 pip install "paper-library-kit[all]"   # or `pip install paper-library-kit` for core CLI only
-plk init ./my-research
+plk init ./my-research --agents all    # includes .cursorrules, Windsurf rules & Codex AGENTS.md
 cd my-research
 plk --lang en import-bib refs.bib      # import an existing Zotero / Overleaf .bib file
 plk ingest --arxiv 2310.06770          # or fetch arXiv PDF + metadata directly
@@ -97,16 +97,17 @@ Edit [`config/paper_config.yaml`](config/paper_config.yaml) for your domain (`to
 ### Unified `plk` Commands (pass `--lang en` or set `lang: en` in `paper_config.yaml`)
 | Stage | Commands | Purpose |
 |---|---|---|
-| **0. Quick Start** | `plk init`, `plk demo`, `plk import-bib` | Initialize project, launch 15-paper demo, import BibTeX `.bib` into `ingest_bib.tsv` |
+| **0. Quick Start** | `plk init`, `plk agents`, `plk demo`, `plk import-bib` | Initialize project, install Cursor/Windsurf/Codex rule adapters, launch 15-paper demo, import BibTeX `.bib` |
 | **1. Survey** | `plk lit search`, `plk verify`, `plk chain`, `plk gap` | Crossref/OpenAlex search, DOI anti-hallucination verification, citation chains, problem-gap scan |
 | **2. Convert** | `plk ingest [--arxiv]`, `plk ocr`, `plk audit-pdfs` | PDF / arXiv -> `=== p.N ===` Markdown + cropped `images/` + SHA-256 `meta.yaml`, OCR, 6-point audit |
 | **3. Verify** | `plk cards`, `plk check`, `plk meta-health`, `plk triage-apply` | Build `summary.md` & TSVs from YAML with verbatim quote verification, OpenAlex metadata audit |
-| **4. Graph** | `plk backfill`, `plk rel-context`, `plk check-relations`, `plk cites`, `plk graph` | Batch relation backfill, 4-source citation audit (`H x T x O x Y`), compile `evo_graph.html` |
-| **5. Retrieve** | `plk search`, `plk show`, `plk neighbors`, `plk path`, `plk vocab` | Multi-signal search (problem ID, vocab, alias, `--fulltext`), multi-hop graph traversal |
+| **4. Graph & Export** | `plk backfill`, `plk cites`, `plk graph`, `plk export-obsidian` | Batch relation backfill, 4-source citation audit, interactive `evo_graph.html`, Obsidian vault with `[[wikilinks]]` |
+| **5. Retrieve** | `plk search`, `plk show`, `plk neighbors`, `plk path`, `plk vocab` | Multi-signal search (problem ID, vocab, alias, Okapi BM25 `--fulltext`), multi-hop graph traversal |
 
-### Ready-to-Use Prompt Templates
+### Ready-to-Use Prompt Templates & Agent Rule Adapters
 - **English**: [`prompts/en/`](prompts/en/) (`00_AGENT_LITERATURE_RULES.md` through `05_PROMPT_RELATION_NETWORK.md`)
 - **繁體中文**: [`prompts/`](prompts/) (`00_AGENT_LITERATURE_RULES.md` through `05_PROMPT_RELATION_NETWORK.md`)
+- **Cursor / Windsurf / Codex (`AGENTS.md`)**: [`prompts/adapters/`](prompts/adapters/) (install into any project via `plk agents all`)
 
 ---
 
@@ -172,7 +173,7 @@ View the server listing on [Glama MCP Servers](https://glama.ai/mcp/servers/Debi
 python -m unittest discover -s tests -v
 ```
 
-Ready to contribute? Browse the [14 open `good first issue` tickets](https://github.com/Debiddo0506/paper-library-kit/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or see [`ROADMAP.md`](ROADMAP.md) (Marker/Docling backend, BibTeX/Zotero importer, arXiv downloader, Obsidian exporter, `--lang en` CLI mode, domain presets) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Ready to contribute? Browse the [open `good first issue` tickets](https://github.com/Debiddo0506/paper-library-kit/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or see [`ROADMAP.md`](ROADMAP.md) (Marker/Docling backend, semantic reranker, quote-find helper, domain presets) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 

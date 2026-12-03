@@ -28,6 +28,7 @@ SUBCOMMANDS = {
     "check-relations": ("papers/tools/check_relations.py", []),
     "cites": ("papers/tools/cite_audit.py", []),
     "graph": ("papers/tools/evo_graph.py", []),
+    "export-obsidian": ("papers/tools/export_obsidian.py", []),
     "import-bib": ("papers/tools/import_bib.py", []),
     "search": ("papers/tools/find_paper.py", ["search"]),
     "show": ("papers/tools/find_paper.py", ["show"]),
@@ -41,9 +42,10 @@ Git-native, anti-hallucination literature knowledge graph & AI-readable library 
 
 Usage:
   plk [--lang en|zh-TW] <command> ...
-  plk init [TARGET_DIR]         Scaffold paper-library-kit into a project and initialize folders
-  plk demo [--dir DIR] [--mcp]  Launch a 15-paper real AI-Agent/RAG demo (no PDFs needed)
-  plk search <terms...>         Search papers by problem ID, controlled vocab, alias, or --fulltext
+  plk init [TARGET_DIR] [--agents TARGETS]  Scaffold paper-library-kit into a project
+  plk agents [all|cursor|windsurf|codex]    Install Cursor, Windsurf, or Codex AGENTS.md rules
+  plk demo [--dir DIR] [--mcp]              Launch a 15-paper real AI-Agent/RAG demo (no PDFs needed)
+  plk search <terms...>         Search papers by problem ID, controlled vocab, alias, or --fulltext (BM25)
   plk show <ID>                 Show full card, numbers, and evolution links for one paper
   plk neighbors <ID>            Traverse citation & semantic relation graph (--depth N)
   plk path <ID_A> <ID_B>        Find shortest evolution path between two papers
@@ -61,6 +63,7 @@ Usage:
   plk backfill <rel|tag|merge>  Batch missing relation/tag tasks for AI subagents
   plk cites [--offline|--merge] 4-source citation cross-audit (manual x text x OpenAlex x author-year)
   plk graph <check|build>       Validate relation graph and compile interactive evo_graph.html
+  plk export-obsidian [options] Export paper cards, problem hubs, and [[wikilinks]] to an Obsidian vault
 
 Pass `--help` after any subcommand for detailed flags (e.g., `plk search --help`).
 """
@@ -133,8 +136,92 @@ def _copy_if_missing(src: Path, dst: Path) -> int:
     return copied
 
 
+ADAPTER_FILES = {
+    "cursor": [
+        ("prompts/adapters/.cursorrules", ".cursorrules"),
+        ("prompts/adapters/cursor_paper_library.mdc", ".cursor/rules/paper-library.mdc"),
+    ],
+    "windsurf": [
+        ("prompts/adapters/.windsurfrules", ".windsurfrules"),
+        ("prompts/adapters/windsurf_paper_library.md", ".windsurf/rules/paper-library.md"),
+    ],
+    "codex": [
+        ("prompts/adapters/AGENTS.md", "AGENTS.md"),
+    ],
+}
+
+
+def _install_agent_adapters(target: Path, targets: list[str], force: bool = False) -> int:
+    src_root = _bundle_root()
+    selected: list[str] = []
+    for raw in targets:
+        for tok in raw.split(","):
+            name = tok.strip().lower()
+            if name in ("all", "*"):
+                for k in ("cursor", "windsurf", "codex"):
+                    if k not in selected:
+                        selected.append(k)
+            elif name == "agents":
+                if "codex" not in selected:
+                    selected.append("codex")
+            elif name in ADAPTER_FILES:
+                if name not in selected:
+                    selected.append(name)
+            elif name:
+                raise ValueError(f"Unknown agent adapter '{name}' (choose from: all, cursor, windsurf, codex).")
+
+    installed = 0
+    for key in selected:
+        for rel_src, rel_dst in ADAPTER_FILES[key]:
+            s = src_root / rel_src
+            d = target / rel_dst
+            if not s.is_file():
+                continue
+            if force or not d.exists():
+                d.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(s, d)
+                print(f"  + {rel_dst}")
+                installed += 1
+    return installed
+
+
+def cmd_agents(args: list[str]) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(
+        prog="plk agents",
+        description="Install AI coding agent rule adapters (.cursorrules, Windsurf rules, Codex AGENTS.md).",
+    )
+    ap.add_argument(
+        "targets",
+        nargs="*",
+        default=["all"],
+        help="Adapters to install: all (default), cursor, windsurf, codex",
+    )
+    ap.add_argument("--dir", type=Path, default=None, help="Target project directory (default: current directory)")
+    ap.add_argument("--force", action="store_true", help="Overwrite existing rule files")
+    parsed = ap.parse_args(args)
+
+    target = (parsed.dir or Path.cwd()).resolve()
+    target.mkdir(parents=True, exist_ok=True)
+    try:
+        n = _install_agent_adapters(target, parsed.targets, force=parsed.force)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+    print(f"Installed {n} agent rule adapter file(s) in {target}")
+    return 0
+
+
 def cmd_init(args: list[str]) -> int:
-    target = Path(args[0]).resolve() if args else Path.cwd()
+    import argparse
+
+    ap = argparse.ArgumentParser(prog="plk init", description="Scaffold paper-library-kit into a project directory.")
+    ap.add_argument("target_dir", nargs="?", default=".", help="Target directory (default: current directory)")
+    ap.add_argument("--agents", default="", help="Also install rule adapters (e.g. all, cursor,windsurf,codex)")
+    parsed = ap.parse_args(args)
+
+    target = Path(parsed.target_dir).resolve()
     target.mkdir(parents=True, exist_ok=True)
     src = _bundle_root()
     items = ["config", "docs", "papers", "prompts", ".claude", "init_library.py", ".gitignore"]
@@ -143,6 +230,12 @@ def cmd_init(args: list[str]) -> int:
         s = src / name
         if s.exists():
             total += _copy_if_missing(s, target / name)
+    if parsed.agents:
+        try:
+            total += _install_agent_adapters(target, [parsed.agents], force=False)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
     print(f"Scaffolded {total} new file(s) into {target}")
     res = subprocess.run([sys.executable, str(target / "init_library.py")], cwd=target)
     return res.returncode
@@ -202,6 +295,8 @@ def main(argv: list[str] | None = None) -> int:
     cmd, rest = args[0], args[1:]
     if cmd == "init":
         return cmd_init(rest)
+    if cmd == "agents":
+        return cmd_agents(rest)
     if cmd == "demo":
         return cmd_demo(rest, env)
     if cmd == "mcp":

@@ -29,10 +29,10 @@ pip install paper-library-kit
 plk demo                    # 自動建立範例知識庫＋互動演化圖（亦支援 plk mcp --demo）
 ```
 
-### 方式 B：從 PyPI 安裝建立自己的論文庫（`v0.2.0`）
+### 方式 B：從 PyPI 安裝建立自己的論文庫
 ```bash
 pip install "paper-library-kit[all]"   # 或只裝核心 CLI：pip install paper-library-kit
-plk init ./my-research                 # 在任意專案一鍵建好骨架與 tools
+plk init ./my-research --agents all    # 一併寫入 Cursor / Windsurf / Codex AGENTS.md 規則檔
 cd my-research
 plk import-bib refs.bib                # 匯入現有 Zotero / Overleaf .bib 書目
 plk ingest --arxiv 2310.06770          # 或直接抓 arXiv PDF 與書目（支援 --lang en 切換全英文輸出）
@@ -52,11 +52,11 @@ uvx --from "paper-library-kit[mcp]" plk mcp --project-dir /absolute/path/to/my-r
 
 | 階段 | `plk` 指令（或 `papers/tools/*.py`） | 對應 Prompt（繁中 / EN） |
 |---|---|---|
-| **1. Survey 與找缺口** | `plk lit`、`plk verify`、`plk chain`、`plk gap` | [`prompts/02_PROMPT_SURVEY_AND_GAP.md`](prompts/02_PROMPT_SURVEY_AND_GAP.md) |
+| **1. Survey 與找缺口** | `plk lit`、`plk verify`、`plk chain`、`plk gap`、`plk import-bib` | [`prompts/02_PROMPT_SURVEY_AND_GAP.md`](prompts/02_PROMPT_SURVEY_AND_GAP.md) |
 | **2. PDF 轉 AI 易讀版** | `plk ingest`、`plk ocr`、`plk audit-pdfs` | [`prompts/03_PROMPT_TRIAGE_AND_CONVERT.md`](prompts/03_PROMPT_TRIAGE_AND_CONVERT.md) |
-| **3. 分級建卡防幻覺** | `plk cards`、`plk check`、`plk meta-health`、`plk triage-apply` | [`prompts/04_PROMPT_CARDS_AND_TAGS.md`](prompts/04_PROMPT_CARDS_AND_TAGS.md)<br>＋[`prompts/00_AGENT_LITERATURE_RULES.md`](prompts/00_AGENT_LITERATURE_RULES.md) |
-| **4. 關係網與演進圖** | `plk backfill`、`plk rel-context`、`plk check-relations`、`plk cites`、`plk graph` | [`prompts/05_PROMPT_RELATION_NETWORK.md`](prompts/05_PROMPT_RELATION_NETWORK.md) |
-| **5. 檢索與主動提醒** | `plk search`、`plk show`、`plk neighbors`、`plk path`、`plk mcp`、`.claude/hooks/paper_hint.py` | [`prompts/01_CLAUDE_SYSTEM_PROMPT.md`](prompts/01_CLAUDE_SYSTEM_PROMPT.md) |
+| **3. 分級建卡防幻覺** | `plk cards`、`plk check`、`plk meta-health`、`plk triage-apply` | [`prompts/04_PROMPT_CARDS_AND_TAGS.md`](prompts/04_PROMPT_CARDS_AND_TAGS.md)<br>＋[`prompts/adapters/`](prompts/adapters/) |
+| **4. 關係網、演進圖與匯出** | `plk backfill`、`plk cites`、`plk graph`、`plk export-obsidian` | [`prompts/05_PROMPT_RELATION_NETWORK.md`](prompts/05_PROMPT_RELATION_NETWORK.md) |
+| **5. 檢索與主動提醒** | `plk search`（含 BM25 `--fulltext`）、`plk show`、`plk neighbors`、`plk path`、`plk mcp` | [`prompts/01_CLAUDE_SYSTEM_PROMPT.md`](prompts/01_CLAUDE_SYSTEM_PROMPT.md) |
 
 ---
 
@@ -66,5 +66,5 @@ uvx --from "paper-library-kit[mcp]" plk mcp --project-dir /absolute/path/to/my-r
 python -m unittest discover -s tests -v
 ```
 
-歡迎前往瀏覽 [14 個開放認領的 `good first issue`](https://github.com/Debiddo0506/paper-library-kit/issues?q=is%3Aopen+label%3A%22good+first+issue%22)，或參考 [`ROADMAP.md`](ROADMAP.md) 與 [`CONTRIBUTING.md`](CONTRIBUTING.md)。  
+歡迎前往瀏覽 [開放認領的 `good first issue`](https://github.com/Debiddo0506/paper-library-kit/issues?q=is%3Aopen+label%3A%22good+first+issue%22)，或參考 [`ROADMAP.md`](ROADMAP.md) 與 [`CONTRIBUTING.md`](CONTRIBUTING.md)。  
 **授權**：MIT License（切勿將受版權保護的論文原始 PDF 推送到公開 GitHub）。

@@ -11,7 +11,7 @@
   python papers/tools/find_paper.py neighbors A01 --depth 2 [--no-cites]
   python papers/tools/find_paper.py path A01 A05 [--no-cites]
 """
-import argparse, collections, csv, json, os, re, sys
+import argparse, collections, csv, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -159,35 +159,68 @@ def short_num(k, w=110):
     return k if len(k) <= w else k[:w] + '…'
 
 
+_FT_TOK = re.compile(r'[a-z0-9]+|[\u4e00-\u9fff]')
+
+
+def _ft_tokens(text):
+    return _FT_TOK.findall(text.lower())
+
+
 def fulltext_search(papers, terms, n=5):
-    """全文備援檢索：在各篇易讀版 .md 正文搜尋關鍵字，回傳命中次數、頁碼與片段。"""
+    """全文備援檢索：在各篇易讀版 .md 正文以純 Python BM25 排序，回傳分數、命中次數、頁碼與片段。"""
     kws = [t.lower() for t in terms if len(t) >= 2]
-    if not kws:
+    q_toks = list(dict.fromkeys(tok for t in terms for tok in _ft_tokens(t)))
+    if not kws and not q_toks:
         return []
-    hits = []
+    docs = []
     for p in papers:
         folder = os.path.join(ROOT, p['path'])
         if not os.path.isdir(folder):
             continue
-        mds = [f for f in os.listdir(folder) if f.endswith('.md') and f != 'summary.md']
+        mds = sorted(f for f in os.listdir(folder) if f.endswith('.md') and f != 'summary.md')
         if not mds:
             continue
         fp = os.path.join(folder, mds[0])
+        text = open(fp, encoding='utf-8', errors='ignore').read()
+        tokens = _ft_tokens(text)
+        tf = collections.Counter(tokens)
         page, cnt, snippets = 0, 0, []
-        for lno, ln in enumerate(open(fp, encoding='utf-8', errors='ignore'), 1):
+        for lno, ln in enumerate(text.splitlines(), 1):
             m = re.match(r'===\s*p\.(\d+)\s*===', ln)
             if m:
                 page = int(m.group(1))
                 continue
             low = ln.lower()
             matched = sum(low.count(k) for k in kws)
+            if not matched and q_toks:
+                ln_toks = set(_ft_tokens(low))
+                matched = sum(1 for qt in q_toks if qt in ln_toks)
             if matched:
                 cnt += matched
                 if len(snippets) < 2:
                     snippets.append((page, lno, ln.strip()[:120]))
-        if cnt:
-            hits.append(dict(p, ft_hits=cnt, snippets=snippets))
-    hits.sort(key=lambda r: (-r['ft_hits'], -r['core_a'], -int(r['year'] or 0), r['id']))
+        docs.append((p, tf, len(tokens), cnt, snippets))
+    if not docs:
+        return []
+    total_docs = len(docs)
+    avgdl = sum(d[2] for d in docs) / max(total_docs, 1)
+    k1, b = 1.5, 0.75
+    idfs = {}
+    for qt in q_toks:
+        df = sum(1 for _, tf, _, _, _ in docs if tf.get(qt, 0) > 0)
+        idfs[qt] = math.log((total_docs - df + 0.5) / (df + 0.5) + 1.0)
+    hits = []
+    for p, tf, dl, cnt, snippets in docs:
+        bm25 = 0.0
+        for qt, idf in idfs.items():
+            f = tf.get(qt, 0)
+            if f > 0:
+                bm25 += idf * (f * (k1 + 1.0)) / (f + k1 * (1.0 - b + b * (dl / max(avgdl, 1.0))))
+        if bm25 == 0.0 and cnt > 0:
+            bm25 = 0.1 * cnt
+        if bm25 > 0.0 or cnt > 0:
+            hits.append(dict(p, bm25_score=round(bm25, 3), ft_hits=cnt, snippets=snippets))
+    hits.sort(key=lambda r: (-r['bm25_score'], -r['ft_hits'], -r['core_a'], -int(r['year'] or 0), r['id']))
     return hits[:n]
 
 
@@ -326,10 +359,11 @@ def main():
         else:
             print(f"全文檢索：{' '.join(a.terms)} → {len(ft)} 篇命中")
         for i, p in enumerate(ft, 1):
+            sc = p.get('bm25_score', 0)
             if en:
-                print(f"{i}. [{p['ft_hits']} hit(s)] {p['id']} ({p['year']}) {p['title'][:70]}")
+                print(f"{i}. [BM25 {sc:.2f} · {p['ft_hits']} hit(s)] {p['id']} ({p['year']}) {p['title'][:70]}")
             else:
-                print(f"{i}. [命中 {p['ft_hits']} 次] {p['id']}（{p['year']}）{p['title'][:70]}")
+                print(f"{i}. [BM25 {sc:.2f} · 命中 {p['ft_hits']} 次] {p['id']}（{p['year']}）{p['title'][:70]}")
             for pg, lno, snip in p['snippets']:
                 print(f"   p.{pg} L{lno}: {snip}")
         return

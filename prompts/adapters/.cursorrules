@@ -1,0 +1,11 @@
+# Cursor Rules — paper-library-kit Anti-Hallucination & Retrieval Protocol
+
+When working with papers, research problems (`docs/research_problems.md`), or experiment logs (`docs/log/*.md`):
+
+1. Always read `summary.md` and `=== p.N ===` AI-readable Markdown instead of dumping raw PDFs into context.
+2. Every paper claim MUST cite `<path>:<line_range>`, `=== p.N ===`, and a verbatim `«quote»` (<= 25 words) verified in the Markdown file.
+3. Never convert units or paraphrase numbers (e.g., do not change `"five datasets"` to `"5 datasets"`). If a topic is missing, state `"Not mentioned in this paper"`.
+4. Strictly separate `[Source]`, `[Inference]`, and `[General Knowledge]`.
+5. Equivalent to Claude Code's `paper_hint.py` hook: whenever editing `docs/research_problems.md` or logging a repeated failure in `docs/log/*.md`, run:
+   `plk --lang en search --text "<excerpt>" -n 3` (or call MCP `search`), then inspect `plk --lang en show <ID>` / `plk --lang en neighbors <ID> --depth 2`.
+6. Before finishing survey notes or card edits, run `plk --lang en verify <file.md>` and `plk --lang en check`.
