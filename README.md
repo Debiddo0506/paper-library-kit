@@ -5,6 +5,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
 [![PyPI](https://img.shields.io/pypi/v/paper-library-kit.svg)](https://pypi.org/project/paper-library-kit/)
 [![Downloads](https://static.pepy.tech/badge/paper-library-kit/month)](https://pepy.tech/project/paper-library-kit)
+[![Glama MCP Server](https://glama.ai/mcp/servers/Debiddo0506/paper-library-kit/badges/score.svg)](https://glama.ai/mcp/servers/Debiddo0506/paper-library-kit)
 
 **Stop letting AI coding agents hallucinate DOIs and burn tokens reading raw PDFs.**
 
@@ -143,6 +144,14 @@ Each tool returns the corresponding CLI `--json` value in a `result` field.
 For full-text queries, pass `"fulltext": true` with `terms`. For indexed
 queries, `search` also accepts `block` and `text`. Graph tools include citation
 edges by default. A disconnected `path` returns `{"result": null}`.
+
+### Glama MCP Directory & Online Testing
+
+[![Paper Library Kit MCP server](https://glama.ai/mcp/servers/Debiddo0506/paper-library-kit/badges/score.svg)](https://glama.ai/mcp/servers/Debiddo0506/paper-library-kit)
+
+View the server listing on [Glama MCP Servers](https://glama.ai/mcp/servers/Debiddo0506/paper-library-kit) before installing locally to:
+- Browse the server's tools (`search`, `show`, `neighbors`, `path`) and check its quality score
+- Test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector)
 
 ---
 
