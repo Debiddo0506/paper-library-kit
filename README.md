@@ -3,11 +3,12 @@
 <!-- mcp-name: io.github.Debiddo0506/paper-library-kit -->
 
 [![CI](https://github.com/Debiddo0506/paper-library-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Debiddo0506/paper-library-kit/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/Debiddo0506/paper-library-kit)](https://github.com/Debiddo0506/paper-library-kit/releases)
 [![PyPI](https://img.shields.io/pypi/v/paper-library-kit.svg)](https://pypi.org/project/paper-library-kit/)
-[![Downloads](https://static.pepy.tech/badge/paper-library-kit/month)](https://pepy.tech/project/paper-library-kit)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-Official-blue.svg)](https://registry.modelcontextprotocol.io/v0.1/servers?search=paper-library-kit)
 [![Glama MCP Server](https://glama.ai/mcp/servers/Debiddo0506/paper-library-kit/badges/score.svg)](https://glama.ai/mcp/servers/Debiddo0506/paper-library-kit)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Stop letting AI coding agents hallucinate DOIs and burn tokens reading raw PDFs.**
 
