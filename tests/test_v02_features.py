@@ -179,6 +179,20 @@ class V02FeatureTests(unittest.TestCase):
         data = json.loads(show_res.stdout)
         self.assertEqual(data["id"], "M03")
 
+        # Text-mode graph commands must work in both languages (regression: label() TypeError)
+        for lang in ("en", "zh-TW"):
+            for args in (["neighbors", "M01"], ["path", "T01", "M05"]):
+                r = subprocess.run(
+                    [sys.executable, "-m", "paper_library_kit.cli", "--lang", lang, *args],
+                    cwd=demo_dir, capture_output=True, text=True, encoding="utf-8", env=self.env,
+                )
+                self.assertEqual(r.returncode, 0, f"{lang} {args}: {r.stderr}")
+                self.assertIn("M0", r.stdout)
+
+        tags = (demo_dir / "papers/triage/core_tags.tsv").read_text(encoding="utf-8").splitlines()[1:]
+        self.assertEqual(len(tags), 16)
+        self.assertFalse(any("[Abstract] [Abstract]" in t for t in tags))
+
         if importlib.util.find_spec("mcp") is not None:
             async def check_mcp_demo():
                 from mcp import ClientSession

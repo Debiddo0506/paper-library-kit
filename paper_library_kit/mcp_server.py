@@ -26,7 +26,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--demo",
         action="store_true",
-        help="Serve the built-in 15-paper AI-Agent/RAG demo library (no setup required).",
+        help="Serve the built-in 16-paper AI-Agent/RAG demo library (no setup required).",
     )
     args = parser.parse_args(argv)
 

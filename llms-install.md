@@ -4,7 +4,7 @@ This guide helps coding agents (Claude Code, Cline, Cursor, Windsurf) install an
 
 ## Option 1: Zero-Clone Setup with `uvx` (Recommended)
 
-### Try immediately with the built-in 15-paper AI-Agent/RAG demo library
+### Try immediately with the built-in 16-paper AI-Agent/RAG demo library
 ```json
 {
   "mcpServers": {
