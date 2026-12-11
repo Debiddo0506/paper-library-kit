@@ -67,7 +67,7 @@ flowchart LR
 
 ## Quick Start (30 Seconds)
 
-### Option A: Try the 15-Paper Demo Immediately (No PDFs Needed)
+### Option A: Try the 16-Paper Demo Immediately (No PDFs Needed)
 ```bash
 pip install paper-library-kit
 plk --lang en demo          # builds sample AI-Agent/RAG library + interactive evo_graph.html
@@ -148,10 +148,10 @@ The client discovers four read-only tools:
 
 | Tool | Example arguments |
 |---|---|
-| `search` | `{"terms": ["tile-rendering"], "limit": 5}` |
-| `show` | `{"paper_id": "R01"}` |
-| `neighbors` | `{"paper_id": "R01", "depth": 2, "include_cites": false}` |
-| `path` | `{"start_id": "R01", "end_id": "R02"}` |
+| `search` | `{"terms": ["SYS-P02"], "limit": 5}` |
+| `show` | `{"paper_id": "M01"}` |
+| `neighbors` | `{"paper_id": "M01", "depth": 2, "include_cites": false}` |
+| `path` | `{"start_id": "T01", "end_id": "M05"}` |
 
 Each tool returns the corresponding CLI `--json` value in a `result` field.
 For full-text queries, pass `"fulltext": true` with `terms`. For indexed
@@ -174,7 +174,7 @@ View the server listing on [Glama MCP Servers](https://glama.ai/mcp/servers/Debi
 python -m unittest discover -s tests -v
 ```
 
-Ready to contribute? Browse the [open `good first issue` tickets](https://github.com/Debiddo0506/paper-library-kit/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or see [`ROADMAP.md`](ROADMAP.md) (Marker/Docling backend, semantic reranker, quote-find helper, domain presets) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Ready to contribute? Browse the [open `good first issue` tickets](https://github.com/Debiddo0506/paper-library-kit/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or see [`ROADMAP.md`](ROADMAP.md) (Marker/Docling parser backend, figure bounding-box detector, semantic reranker) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 

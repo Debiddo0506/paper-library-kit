@@ -31,7 +31,7 @@
         {
           "type": "named",
           "name": "--demo",
-          "description": "Serve the built-in 15-paper AI-Agent/RAG demo library with zero setup",
+          "description": "Serve the built-in 16-paper AI-Agent/RAG demo library with zero setup",
           "isRequired": false
         }
       ],

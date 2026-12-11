@@ -135,9 +135,9 @@ def graph():
     return _G
 
 
-def label(t, dr):
+def label(t, dr, lang=None):
     from paper_graph import label as _l
-    return _l(t, dr)
+    return _l(t, dr, lang)
 
 
 def links(g, pid, k=6):

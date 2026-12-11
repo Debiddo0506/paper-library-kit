@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a 15-paper real-metadata Demo Library (AI Coding Agents, RAG & Hallucination Verification)
+"""Build a 16-paper real-metadata Demo Library (AI Coding Agents, RAG & Hallucination Verification)
 and compile `examples/demo_evo_graph.html` for browser preview / GitHub Pages.
 
 Usage:
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# 15 real papers (metadata & verbatim abstract excerpts verified via OpenAlex / Crossref)
+# 16 real papers (metadata & verbatim abstract excerpts verified via OpenAlex / Crossref)
 DEMO_PAPERS = [
     {
         "id": "T01", "topic": "architecture", "folder": "T01_Vaswani_NeurIPS2017_Transformer",
@@ -23,7 +23,7 @@ DEMO_PAPERS = [
         "title": "Attention Is All You Need",
         "blocks": "architecture;theory", "symptoms": "scalability;baseline-comparison",
         "problems": "SYS-P01", "core_a": 3, "relations": "none[Foundational Transformer architecture]",
-        "kv": "28.4 BLEU @ WMT 2014 English-to-German [Abstract]", "src": "Abstract",
+        "kv": "28.4 BLEU @ WMT 2014 English-to-German", "src": "Abstract",
         "q": "Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task",
         "abstract": (
             "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, "
@@ -41,7 +41,7 @@ DEMO_PAPERS = [
         "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
         "blocks": "architecture;modeling", "symptoms": "generalization-gap;failure-mode",
         "problems": "SYS-P02", "core_a": 3, "relations": "builds_on:T01[§1,ref1]",
-        "kv": "parametric + non-parametric memory @ open-domain QA [Abstract]", "src": "Abstract",
+        "kv": "parametric + non-parametric memory @ open-domain QA", "src": "Abstract",
         "q": "models which combine pre-trained parametric and non-parametric memory for language generation",
         "abstract": (
             "We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) -- models which "
@@ -58,7 +58,7 @@ DEMO_PAPERS = [
         "title": "Chain-Of-Thought Prompting Elicits Reasoning in Large Language Models",
         "blocks": "theory;modeling", "symptoms": "accuracy-tradeoff;baseline-comparison",
         "problems": "SYS-P03", "core_a": 3, "relations": "builds_on:T01[§1,ref1]",
-        "kv": "540 B @ parameter LLM with 8 CoT exemplars on GSM8K [Abstract]", "src": "Abstract",
+        "kv": "540 B @ parameter LLM with 8 CoT exemplars on GSM8K", "src": "Abstract",
         "q": "prompting a 540B-parameter language model with just eight chain of thought exemplars achieves state of the art accuracy on the GSM8K benchmark",
         "abstract": (
             "We explore how generating a chain of thought -- a series of intermediate reasoning steps -- significantly improves "
@@ -75,7 +75,7 @@ DEMO_PAPERS = [
         "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
         "blocks": "algorithm;control", "symptoms": "failure-mode;accuracy-tradeoff",
         "problems": "SYS-P02;SYS-P03", "core_a": 3, "relations": "improves:T03[§1,ref1]",
-        "kv": "34 % @ ALFWorld success rate gain over baselines [Abstract]", "src": "Abstract",
+        "kv": "34 % @ ALFWorld success rate gain over baselines", "src": "Abstract",
         "q": "ReAct outperforms imitation and reinforcement learning methods by an absolute success rate of 34% and 10% respectively",
         "abstract": (
             "ReAct overcomes issues of hallucination and error propagation prevalent in chain-of-thought reasoning by interacting "
@@ -92,7 +92,7 @@ DEMO_PAPERS = [
         "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
         "blocks": "algorithm;modeling", "symptoms": "generalization-gap;latency-overhead",
         "problems": "SYS-P03", "core_a": 2, "relations": "builds_on:M01[§2,ref1]",
-        "kv": "self-supervised API tool selection @ zero-shot tasks [Abstract]", "src": "Abstract",
+        "kv": "self-supervised API tool selection @ zero-shot tasks", "src": "Abstract",
         "q": "We introduce Toolformer, a model trained to decide which APIs to call, when to call them, what arguments to pass",
         "abstract": (
             "We introduce Toolformer, a model trained to decide which APIs to call, when to call them, what arguments to pass, "
@@ -108,7 +108,7 @@ DEMO_PAPERS = [
         "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
         "blocks": "algorithm;optimization", "symptoms": "accuracy-tradeoff;failure-mode",
         "problems": "SYS-P02", "core_a": 3, "relations": "improves:T02[§1,ref1];builds_on:M02[§2,ref2]",
-        "kv": "7 B @ adaptive reflection-token LM size [Abstract]", "src": "Abstract",
+        "kv": "7 B @ adaptive reflection-token LM size", "src": "Abstract",
         "q": "Experiments show that Self-RAG (7B and 13B parameters) significantly outperforms state-of-the-art LLMs and retrieval-augmented models",
         "abstract": (
             "We introduce a new framework called Self-Reflective Retrieval-Augmented Generation (Self-RAG) that enhances an LM's "
@@ -127,7 +127,7 @@ DEMO_PAPERS = [
         "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
         "blocks": "algorithm;architecture", "symptoms": "scalability;generalization-gap",
         "problems": "SYS-P02", "core_a": 3, "relations": "improves:T02[§1,ref1];tradeoff:M03[§4]",
-        "kv": "1 million token @ global sensemaking corpus scale [Abstract]", "src": "Abstract",
+        "kv": "1 million token @ global sensemaking corpus scale", "src": "Abstract",
         "q": "For a class of global sensemaking questions over datasets in the 1 million token range, we show that GraphRAG leads to substantial improvements",
         "abstract": (
             "Our approach uses an LLM to build a graph index in two stages: first, to derive an entity knowledge graph from the "
@@ -163,7 +163,7 @@ DEMO_PAPERS = [
         "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
         "blocks": "implementation;hardware", "symptoms": "memory-footprint;latency-overhead;hardware-efficiency",
         "problems": "SYS-P01", "core_a": 3, "relations": "improves:T01[§1,ref1]",
-        "kv": "15 % @ wall-clock speedup on BERT-large seq 512 [Abstract]", "src": "Abstract",
+        "kv": "15 % @ wall-clock speedup on BERT-large seq 512", "src": "Abstract",
         "q": "15% end-to-end wall-clock speedup on BERT-large (seq. length 512) compared to the MLPerf 1.1 training speed record",
         "abstract": (
             "We propose FlashAttention, an IO-aware exact attention algorithm that uses tiling to reduce the number of memory "
@@ -180,7 +180,7 @@ DEMO_PAPERS = [
         "title": "Ring Attention with Blockwise Transformers for Near-Infinite Context",
         "blocks": "implementation;deployment", "symptoms": "scalability;memory-footprint",
         "problems": "SYS-P01", "core_a": 3, "relations": "builds_on:I01[§2,ref1];improves:T01[§1,ref2]",
-        "kv": "millions of tokens @ multi-device blockwise context [Abstract]", "src": "Abstract",
+        "kv": "millions of tokens @ multi-device blockwise context", "src": "Abstract",
         "q": "demonstrate the effectiveness of our approach in allowing millions of tokens context size and improving performance",
         "abstract": (
             "We present a novel approach, Ring Attention with Blockwise Transformers (Ring Attention), which leverages blockwise "
@@ -199,7 +199,7 @@ DEMO_PAPERS = [
         "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
         "blocks": "benchmark;measurement", "symptoms": "baseline-comparison;failure-mode",
         "problems": "SYS-P03", "core_a": 3, "relations": "builds_on:M01[§2,ref1]",
-        "kv": "1.96 % @ Claude 2 resolved rate on 2,294 GitHub issues [Abstract]", "src": "Abstract",
+        "kv": "1.96 % @ Claude 2 resolved rate on 2,294 GitHub issues", "src": "Abstract",
         "q": "The best-performing model, Claude 2, is able to solve a mere 1.96% of the issues.",
         "abstract": (
             "We introduce SWE-bench, an evaluation framework consisting of 2,294 software engineering problems drawn from real GitHub "
@@ -215,7 +215,7 @@ DEMO_PAPERS = [
         "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
         "blocks": "implementation;deployment", "symptoms": "accuracy-tradeoff;baseline-comparison",
         "problems": "SYS-P03", "core_a": 3, "relations": "improves:I03[§1,ref1];builds_on:M01[§2,ref2]",
-        "kv": "12.5 % @ SWE-bench pass@1 with custom ACI [Abstract]", "src": "Abstract",
+        "kv": "12.5 % @ SWE-bench pass@1 with custom ACI", "src": "Abstract",
         "q": "achieving state-of-the-art performance on both with a pass@1 rate of 12.5% and 87.7%, respectively",
         "abstract": (
             "We introduce SWE-agent: a system that facilitates LM agents to autonomously use computers to solve software engineering "
@@ -234,7 +234,7 @@ DEMO_PAPERS = [
         "title": "SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models",
         "blocks": "robustness;reliability", "symptoms": "failure-mode;noise-robustness",
         "problems": "SYS-P02", "core_a": 2, "relations": "builds_on:T01[§1]",
-        "kv": "zero-resource black-box sampling @ hallucination detection [Abstract]", "src": "Abstract",
+        "kv": "zero-resource black-box sampling @ hallucination detection", "src": "Abstract",
         "q": "simple sampling-based approach that can be used to fact-check the responses of black-box models in a zero-resource fashion",
         "abstract": (
             "In this work, we propose SelfCheckGPT, a simple sampling-based approach that can be used to fact-check the responses of "
@@ -250,7 +250,7 @@ DEMO_PAPERS = [
         "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
         "blocks": "robustness;measurement", "symptoms": "failure-mode;accuracy-tradeoff",
         "problems": "SYS-P02", "core_a": 3, "relations": "tradeoff:S01[§2,ref1];builds_on:T02[§2]",
-        "kv": "58 % @ ChatGPT atomic factual precision on biographies [Abstract]", "src": "Abstract",
+        "kv": "58 % @ ChatGPT atomic factual precision on biographies", "src": "Abstract",
         "q": "report new analysis demonstrating the need for such a fine-grained score (e.g., ChatGPT only achieves 58%).",
         "abstract": (
             "We introduce FACTSCORE, a new evaluation that breaks a generation into a series of atomic facts and computes the "
@@ -286,7 +286,7 @@ DEMO_PAPERS = [
         "title": "Self-Checker: Plug-and-Play Modules for Fact-Checking with Large Language Models",
         "blocks": "robustness;ablation", "symptoms": "failure-mode;generalization-gap",
         "problems": "SYS-P02", "core_a": 2, "relations": "builds_on:S02[§2,ref1];builds_on:M01[§2,ref2]",
-        "kv": "few-shot plug-and-play @ BingCheck dataset [Abstract]", "src": "Abstract",
+        "kv": "few-shot plug-and-play @ BingCheck dataset", "src": "Abstract",
         "q": "we introduce Self-Checker, a plug-and-play framework that harnesses LLMs for efficient and rapid fact-checking in a few-shot manner.",
         "abstract": (
             "In this paper, we introduce Self-Checker, a plug-and-play framework that harnesses LLMs for efficient and rapid "

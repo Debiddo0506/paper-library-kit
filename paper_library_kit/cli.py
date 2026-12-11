@@ -45,7 +45,7 @@ Usage:
   plk [--lang en|zh-TW] <command> ...
   plk init [TARGET_DIR] [--preset NAME] [--agents TARGETS]  Scaffold a project (presets: ml_llm, analog_power, bioinfo)
   plk agents [all|cursor|windsurf|codex]                    Install Cursor, Windsurf, or Codex AGENTS.md rules
-  plk demo [--dir DIR] [--mcp]                              Launch a 15-paper real AI-Agent/RAG demo (no PDFs needed)
+  plk demo [--dir DIR] [--mcp]                              Launch a 16-paper real AI-Agent/RAG demo (no PDFs needed)
   plk search <terms...>         Search papers by problem ID, controlled vocab, alias, or --fulltext (BM25)
   plk show <ID>                 Show full card, numbers, and evolution links for one paper
   plk quote-find <ID> "phrase"  Locate verbatim «...» quote, page marker, and line numbers for core_tags.tsv
@@ -273,7 +273,7 @@ def cmd_init(args: list[str]) -> int:
 def cmd_demo(args: list[str], env: dict[str, str]) -> int:
     import argparse
 
-    ap = argparse.ArgumentParser(prog="plk demo", description="Build and explore the 15-paper AI-Agent/RAG demo library.")
+    ap = argparse.ArgumentParser(prog="plk demo", description="Build and explore the 16-paper AI-Agent/RAG demo library.")
     ap.add_argument("--dir", type=Path, default=None, help="Directory to write demo library (default: ~/.cache/paper-library-kit/demo)")
     ap.add_argument("--force", action="store_true", help="Rebuild the demo directory even if it already exists")
     ap.add_argument("--no-graph", action="store_true", help="Skip compiling interactive HTML graph (faster)")

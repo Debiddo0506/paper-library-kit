@@ -23,7 +23,7 @@
 
 ## 5 分鐘快速開始
 
-### 方式 A：30 秒免 PDF 試玩 15 篇真實 AI Agent / RAG 論文 Demo
+### 方式 A：30 秒免 PDF 試玩 16 篇真實 AI Agent / RAG 論文 Demo
 ```bash
 pip install paper-library-kit
 plk demo                    # 自動建立範例知識庫＋互動演化圖（亦支援 plk mcp --demo）

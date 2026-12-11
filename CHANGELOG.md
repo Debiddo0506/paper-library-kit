@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [Unreleased]
+### Fixed
+- `plk neighbors` and `plk path` (text output) no longer crash with `TypeError: label() takes 2 positional arguments but 3 were given`; JSON / MCP output was unaffected.
+- Demo cards no longer print the source twice (`[Abstract] [Abstract]`).
+- Demo size is now described consistently as 16 papers across the CLI help, MCP server, README, `server.json` and `llms-install.md`.
+
+### Changed
+- README MCP examples use IDs that exist in the bundled demo (`M01`, `T01`, `SYS-P02`); `CONTRIBUTING.md` and `ROADMAP.md` point at the open issues (#1, #4, #6).
+
 ## [0.3.0] - 2026-12-03
 ### Added
 - **Bilingual Interactive Evolution Graph (`evo_graph_template.html`)**: Automatic language detection (`?lang=en|zh`, `localStorage`, browser `navigator.language`) plus a top-right `[EN | 繁中]` toggle button translating lanes, filters, relation labels, stats, and evolution chains live (closes [#12](https://github.com/Debiddo0506/paper-library-kit/issues/12)).
@@ -41,6 +50,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ### Added
 - Initial release: `plk` CLI, PDF ingest/OCR, card & tag validators, relation graph, interactive evolution graph, Claude Code hook, bilingual prompts, 16-paper demo.
 
+[Unreleased]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Debiddo0506/paper-library-kit/compare/v0.1.0...v0.1.1
