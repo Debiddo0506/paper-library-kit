@@ -48,7 +48,8 @@ def first_surname(a):
 def classify(pid, m, w, rows, how):
     t_sim = sim(m.get('title', ''), w['title'])
     y = m.get('year')
-    dy = abs(int(w['year']) - int(y)) if (w['year'] and y) else 0
+    yw, ym = cfg.year_int(w['year']), cfg.year_int(y)
+    dy = abs(yw - ym) if (yw is not None and ym is not None) else 0  # skip when meta says n.d.
     fa, wa = fold(first_surname(m.get('authors'))), fold(w['first_author'])
     placeholder = str(m.get('authors', '')).strip().lower() in PLACEHOLDER
     a_bad = bool(wa and fa and not placeholder and fa not in wa and wa not in fa)

@@ -120,7 +120,7 @@ def search(papers, vocab, terms, block=None, n=5, exclude=()):
             s *= 1 + p['core_a']
         best = next((k for k in p['key_numbers'] if any(w in k.lower() for w in kws)), p['key_numbers'][0] if p['key_numbers'] else '')
         out.append(dict(p, score=round(s, 1), hit=hit, best_number=best))
-    out.sort(key=lambda r: (-r['score'], -r['core_a'], -len(r['problems']), -int(r['year'] or 0), r['id']))
+    out.sort(key=lambda r: (-r['score'], -r['core_a'], -len(r['problems']), cfg.year_desc(r['year']), r['id']))
     return {'query': {'problems': probs, 'symptoms': syms, 'keywords': kws, 'block': block}, 'results': out[:n], 'total': len(out)}
 
 
@@ -220,7 +220,7 @@ def fulltext_search(papers, terms, n=5):
             bm25 = 0.1 * cnt
         if bm25 > 0.0 or cnt > 0:
             hits.append(dict(p, bm25_score=round(bm25, 3), ft_hits=cnt, snippets=snippets))
-    hits.sort(key=lambda r: (-r['bm25_score'], -r['ft_hits'], -r['core_a'], -int(r['year'] or 0), r['id']))
+    hits.sort(key=lambda r: (-r['bm25_score'], -r['ft_hits'], -r['core_a'], cfg.year_desc(r['year']), r['id']))
     return hits[:n]
 
 
