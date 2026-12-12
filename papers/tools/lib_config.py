@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """共用設定載入器：讀取專案根目錄下的 config/paper_config.yaml。"""
 import os
+import re
 from pathlib import Path
 
 try:
@@ -10,6 +11,18 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = ROOT / "config" / "paper_config.yaml"
+
+
+def year_int(y):
+    """Parse a year field to int; return None for "n.d.", blanks or anything not starting with digits."""
+    m = re.match(r"\s*(\d+)", str(y or ""))
+    return int(m.group(1)) if m else None
+
+
+def year_desc(y):
+    """Sort key: newest year first, unparseable years (e.g. "n.d.") last."""
+    v = year_int(y)
+    return (0, -v) if v is not None else (1, 0)
 
 
 def _strip_val(v: str):

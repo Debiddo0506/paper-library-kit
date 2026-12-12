@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [Unreleased]
+### Fixed
+- **`find_paper.py search` / `--fulltext` no longer crash on non-numeric years**: papers whose `year` is `n.d.`, blank, or otherwise unparseable used to raise `ValueError` while sorting. They now sort after dated papers on ties and still display the original string. `meta_health.py` skips the year-gap check for such papers instead of crashing. Shared helpers `year_int()` / `year_desc()` live in `lib_config.py`.
+
 ## [0.3.0] - 2026-12-03
 ### Added
 - **Bilingual Interactive Evolution Graph (`evo_graph_template.html`)**: Automatic language detection (`?lang=en|zh`, `localStorage`, browser `navigator.language`) plus a top-right `[EN | 繁中]` toggle button translating lanes, filters, relation labels, stats, and evolution chains live (closes [#12](https://github.com/Debiddo0506/paper-library-kit/issues/12)).
