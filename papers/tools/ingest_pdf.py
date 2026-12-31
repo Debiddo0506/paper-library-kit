@@ -166,6 +166,88 @@ def body_block(b) -> bool:
     return len(txt) > 180 or txt.count('\n') >= 3
 
 
+def _compute_figure_bounds(
+    kind: str,
+    caption_box,
+    blocks: list,
+    page_width: float,
+    page_height: float,
+    margin: float = 36.0,
+    panel_gap: float = 28.0,
+) -> tuple[float, float, float, float]:
+    """Compute column-aware, multi-panel-friendly crop bounds for a figure or table."""
+    b0, b1, b2, b3 = caption_box[0], caption_box[1], caption_box[2], caption_box[3]
+    mid_x = page_width / 2.0
+    cap_width = b2 - b0
+    crosses_mid = (b0 < mid_x - 8.0) and (b2 > mid_x + 8.0)
+    wide = (cap_width > 0.55 * page_width) or crosses_mid
+
+    if wide:
+        x0, x1 = margin, page_width - margin
+    elif b0 < mid_x:
+        x0, x1 = margin, mid_x
+    else:
+        x0, x1 = mid_x, page_width - margin
+
+    candidates = [
+        o for o in blocks
+        if o is not caption_box and body_block(o)
+    ]
+
+    if not wide:
+        near_caption = [
+            o for o in candidates
+            if (kind == "fig" and (b1 - 240.0) <= o[3] <= b1 + 8.0)
+            or (kind == "table" and b3 - 8.0 <= o[1] <= (b3 + 240.0))
+        ]
+        if any((o[0] < mid_x - 12.0) and (o[2] > mid_x + 12.0) for o in near_caption):
+            x0, x1 = margin, page_width - margin
+            wide = True
+
+    same_col = [
+        o for o in candidates
+        if wide or (o[0] < x1 and o[2] > x0)
+    ]
+
+    if kind == "fig":
+        above = sorted(
+            (o for o in same_col if o[3] <= b1 + 1.0),
+            key=lambda o: o[3],
+            reverse=True,
+        )
+        if not above:
+            return x0, margin, x1, b3
+
+        y1 = b3
+        y0 = above[0][1]
+        prev_top = above[0][1]
+        for o in above[1:]:
+            if (prev_top - o[3]) <= panel_gap:
+                y0 = min(y0, o[1])
+                prev_top = o[1]
+            else:
+                break
+        return x0, max(margin, y0), x1, y1
+
+    below = sorted(
+        (o for o in same_col if o[1] >= b3 - 1.0),
+        key=lambda o: o[1],
+    )
+    if not below:
+        return x0, b1, x1, page_height - margin
+
+    y0 = b1
+    y1 = below[0][3]
+    prev_bottom = below[0][3]
+    for o in below[1:]:
+        if (o[1] - prev_bottom) <= panel_gap:
+            y1 = max(y1, o[3])
+            prev_bottom = o[3]
+        else:
+            break
+    return x0, y0, x1, min(page_height - margin, y1)
+
+
 def crop_figures(doc, images: Path, dry: bool) -> dict:
     done, links = set(), {}
     for pi, page in enumerate(doc):
@@ -188,15 +270,7 @@ def crop_figures(doc, images: Path, dry: bool) -> dict:
                 n, kind = (int(g) if g.isdigit() else roman(g)), 'table'
             if not n or (kind, n) in done:
                 continue
-            wide = (b[2] - b[0]) > 0.55 * W
-            x0, x1 = (36, W - 36) if wide else ((36, W / 2) if b[0] < W / 2 else (W / 2, W - 36))
-            same_col = [o for o in blocks if o is not b and body_block(o) and (wide or (o[0] < x1 and o[2] > x0))]
-            if kind == 'fig':
-                above = [o[3] for o in same_col if o[3] <= b[1] + 1]
-                y0, y1 = (max(above) if above else 36), b[3]
-            else:
-                below = [o[1] for o in same_col if o[1] >= b[3] - 1]
-                y0, y1 = b[1], (min(below) if below else H - 36)
+            x0, y0, x1, y1 = _compute_figure_bounds(kind, b, blocks, W, H)
             clip = fitz.Rect(x0, y0, x1, y1)
             if clip.height < 40 or clip.width < 80:
                 clip = page.rect
@@ -206,7 +280,6 @@ def crop_figures(doc, images: Path, dry: bool) -> dict:
             done.add((kind, n))
             links.setdefault(pi, []).append((name, txt.split('\n')[0][:120]))
     return links
-
 
 GENERIC = re.compile(r'^(preview-|1-s2\.0-|s\d{5}-|\d+$|document|download|fulltext)', re.IGNORECASE)
 
